@@ -36,8 +36,10 @@ public final class CapAsyncBinder extends Binder implements IInterface {
                 ? PersistableBundle.CREATOR.createFromParcel(data) : null;
         try {
             callback.onBundle(bundle);
-        } finally {
             reply.writeNoException();
+        } catch (RuntimeException e) {
+            RemoteException remote = new RemoteException("CapAsyncBinder callback failed: " + e);
+            reply.writeException(remote);
         }
         return true;
     }

@@ -6,6 +6,8 @@ import android.os.PersistableBundle;
 import android.os.RemoteException;
 
 import com.jidu.carsdk.JiduCallException;
+import com.jidu.carsdk.JiduTimeoutException;
+import com.jidu.carsdk.SdkChecks;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -64,10 +66,21 @@ public final class CapSession {
     public CapResponse call(String domain, String subdomain, String action, List<String> data,
                             List<String> interact, long timeoutMs, PersistableBundle extra) {
         checkOpen();
+        SdkChecks.assertNotMainThread("CapSession.call(" + action + ")");
         try {
-            return new CapResponse(client.interactSync(domain, subdomain, action, data, interact, timeoutMs, extra));
+            PersistableBundle raw = client.interactSync(domain, subdomain, action, data, interact, timeoutMs, extra);
+            CapResponse response = new CapResponse(raw);
+            if (!response.valid()) {
+                throw new JiduCallException(JiduCallException.EMPTY_RESULT,
+                        domain + "/" + subdomain + "/" + action + " 返回空结果", null);
+            }
+            return response;
+        } catch (JiduTimeoutException e) {
+            throw new JiduCallException(JiduCallException.TIMEOUT,
+                    domain + "/" + subdomain + "/" + action, e);
         } catch (RemoteException e) {
-            throw new JiduCallException(domain + "/" + subdomain + "/" + action, e);
+            throw new JiduCallException(JiduCallException.BINDER_FAILURE,
+                    domain + "/" + subdomain + "/" + action, e);
         }
     }
 
@@ -89,7 +102,8 @@ public final class CapSession {
                         }
                     }));
         } catch (RemoteException e) {
-            throw new JiduCallException(domain + "/" + subdomain + "/" + action, e);
+            throw new JiduCallException(JiduCallException.BINDER_FAILURE,
+                    domain + "/" + subdomain + "/" + action, e);
         }
     }
 
@@ -171,16 +185,17 @@ public final class CapSession {
             throw new IllegalArgumentException("signal/listener");
         }
         checkOpen();
+        Sub sub = new Sub(signal, type, listener);
         synchronized (subs) {
-            boolean first = !has(signal, type);
-            subs.add(new Sub(signal, type, listener));
-            if (first) {
-                try {
-                    client.subscribe(signal, type, binder);
-                } catch (RemoteException e) {
-                    subs.remove(subs.size() - 1);
-                    throw new JiduCallException("subscribe " + signal, e);
-                }
+            subs.add(sub);
+        }
+        // Binder 调用不放在锁内，避免服务端慢时拖住回调线程。
+        if (isFirstAndStillPresent(signal, type, sub)) {
+            try {
+                client.subscribe(signal, type, binder);
+            } catch (RemoteException e) {
+                rollback(signal, type, sub);
+                throw new JiduCallException(JiduCallException.BINDER_FAILURE, "subscribe " + signal, e);
             }
         }
     }
@@ -191,21 +206,22 @@ public final class CapSession {
             throw new IllegalArgumentException("signal/listener");
         }
         checkOpen();
+        Sub sub = new Sub(signal, type, listener);
         synchronized (subs) {
-            boolean first = !has(signal, type);
-            subs.add(new Sub(signal, type, listener));
-            if (first) {
-                try {
-                    client.subscribeSticky(signal, type, extra, binder);
-                } catch (RemoteException e) {
-                    subs.remove(subs.size() - 1);
-                    throw new JiduCallException("subscribeSticky " + signal, e);
-                }
+            subs.add(sub);
+        }
+        if (isFirstAndStillPresent(signal, type, sub)) {
+            try {
+                client.subscribeSticky(signal, type, extra, binder);
+            } catch (RemoteException e) {
+                rollback(signal, type, sub);
+                throw new JiduCallException(JiduCallException.BINDER_FAILURE, "subscribeSticky " + signal, e);
             }
         }
     }
 
     public void unsubscribe(String signal, int type, CapSignalListener listener) {
+        boolean shouldUnsubscribe;
         synchronized (subs) {
             for (int i = subs.size() - 1; i >= 0; i--) {
                 Sub sub = subs.get(i);
@@ -213,12 +229,13 @@ public final class CapSession {
                     subs.remove(i);
                 }
             }
-            if (!closed && !has(signal, type)) {
-                try {
-                    client.unsubscribe(signal, type, binder);
-                } catch (RemoteException e) {
-                    throw new JiduCallException("unsubscribe " + signal, e);
-                }
+            shouldUnsubscribe = !closed && !has(signal, type);
+        }
+        if (shouldUnsubscribe) {
+            try {
+                client.unsubscribe(signal, type, binder);
+            } catch (RemoteException e) {
+                throw new JiduCallException(JiduCallException.BINDER_FAILURE, "unsubscribe " + signal, e);
             }
         }
     }
@@ -238,7 +255,13 @@ public final class CapSession {
             copy = new ArrayList<Sub>(subs);
             subs.clear();
         }
+        // 同一 signal+type 只反订阅一次。
+        java.util.Set<String> keys = new java.util.HashSet<String>();
         for (Sub sub : copy) {
+            String key = sub.signal + "\u0000" + sub.type;
+            if (!keys.add(key)) {
+                continue;
+            }
             try {
                 client.unsubscribe(sub.signal, sub.type, binder);
             } catch (RemoteException ignored) {
@@ -275,6 +298,30 @@ public final class CapSession {
             }
         }
         return false;
+    }
+
+    /** 刚加入的这一条是否仍是该 signal+type 的唯一订阅。 */
+    private boolean isFirstAndStillPresent(String signal, int type, Sub candidate) {
+        synchronized (subs) {
+            if (subs.get(0) != candidate) {
+                return false;
+            }
+            for (Sub sub : subs) {
+                if (sub != candidate && sub.signal.equals(signal) && sub.type == type) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    private void rollback(String signal, int type, Sub candidate) {
+        synchronized (subs) {
+            subs.remove(candidate);
+            if (!closed && !has(signal, type)) {
+                // 订阅失败时服务端通常也没登记，这里不额外发 unsubscribe，避免误操作。
+            }
+        }
     }
 
     private void checkOpen() {

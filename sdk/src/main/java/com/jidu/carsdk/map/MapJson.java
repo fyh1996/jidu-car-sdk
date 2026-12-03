@@ -25,7 +25,12 @@ public final class MapJson {
             return null;
         }
         try {
-            return new JSONTokener(raw).nextValue();
+            Object parsed = new JSONTokener(raw).nextValue();
+            // JSONTokener 会把未加引号的裸文本也读成 String；那不是合法 JSON。
+            if (parsed instanceof String && !raw.trim().startsWith("\"")) {
+                return null;
+            }
+            return parsed;
         } catch (JSONException e) {
             return null;
         }

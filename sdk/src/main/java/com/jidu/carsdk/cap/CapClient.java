@@ -5,9 +5,12 @@ import android.os.Parcel;
 import android.os.PersistableBundle;
 import android.os.RemoteException;
 
+import com.jidu.carsdk.BinderCalls;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Callable;
 
 /** CapService 的 Binder 写入顺序。描述符 com.jidu.capservice.aidl.CapServiceAidlInterface。 */
 public final class CapClient {
@@ -35,27 +38,35 @@ public final class CapClient {
     }
 
     public PersistableBundle interactSync(String domain, String subdomain, String action,
-                                          List<String> data, List<String> interact, long timeoutMs,
-                                          PersistableBundle extra)
+                                          final List<String> data, final List<String> interact, long timeoutMs,
+                                          final PersistableBundle extra)
             throws RemoteException {
-        PersistableBundle bundle = timeout(timeoutMs, extra);
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            writeRouter(in, domain, subdomain, action, data, interact);
-            in.writeInt(1);
-            bundle.writeToParcel(in, 0);
-            remote.transact(TRANSACTION_INTERACT_SYNC, in, out, 0);
-            out.readException();
-            if (out.readInt() == 0) {
-                return null;
+        final PersistableBundle bundle = timeout(timeoutMs, extra);
+        final String domainRef = domain;
+        final String subdomainRef = subdomain;
+        final String actionRef = action;
+        return BinderCalls.await(new Callable<PersistableBundle>() {
+            @Override
+            public PersistableBundle call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    writeRouter(in, domainRef, subdomainRef, actionRef, data, interact);
+                    in.writeInt(1);
+                    bundle.writeToParcel(in, 0);
+                    remote.transact(TRANSACTION_INTERACT_SYNC, in, out, 0);
+                    out.readException();
+                    if (out.readInt() == 0) {
+                        return null;
+                    }
+                    return PersistableBundle.CREATOR.createFromParcel(out);
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
             }
-            return PersistableBundle.CREATOR.createFromParcel(out);
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+        }, "interactSync(" + action + ")", timeoutMs);
     }
 
     public void interactAsync(String domain, String subdomain, String action,

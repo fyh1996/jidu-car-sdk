@@ -7,6 +7,8 @@ import android.os.RemoteException;
 /** IMapBinder。查询返回空串表示引擎还没有这份数据，不要当 JSON 解析。 */
 public final class MapClient {
     public static final String DESCRIPTOR = "com.jidu.navi.exportservice.IMapBinder";
+    /** 地图协议没有超时参数，客户端按这个上限兜底。 */
+    public static final long DEFAULT_TIMEOUT_MS = 5000L;
 
     public static final int TRANSACTION_REGISTER_POSITION = 1;
     public static final int TRANSACTION_UNREGISTER_POSITION = 2;

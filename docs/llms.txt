@@ -1,0 +1,121 @@
+# jidu-car-sdk — AI 可读文档索引
+
+> 极越车机 Android SDK。包含 CAP 车况控车与地图导航两套 Binder 客户端、会话封装、模型类与常量。
+> 仓库：https://gitee.com/Fyh1996/jidu-car-sdk
+> 版本：main，生成于 2026-12-03。
+
+## 阅读顺序
+
+- 概览：index.html#overview
+- 快速上手：index.html#quickstart
+- 车况与控车：index.html#cap
+- 地图导航：index.html#map
+- Binder 事务号：index.html#binder
+- 完整 API 参考：index.html#api-reference
+- AI 上下文 / 术语表 / 调用约定：index.html#ai-context / #ai-glossary / #ai-conventions
+- 可靠性机制（主线程检查 / 硬超时 / 连接状态机 / 错误分类 / 订阅一致性）：index.html#reliability
+- 前向测速摄像头（电子眼）：index.html#map-forward-camera
+- 常见问题：index.html#faq
+
+## 关键约定
+
+- CAP 通过 Android Binder 与 com.jidu.capservice 通信，不是 HTTP API。
+- CapResponse 的 ErrCode 为 "0" 表示整包成功；ErrJson 记录逐路错误。
+- SignalNames.BULK 有 142 个信号名；CapSession 按每 15 个分段读取并合并。
+- 地图 String 查询返回空串表示引擎无数据，不要当 JSON 解析。
+- engineStatus：0 未就绪、1 无定位权限、2 就绪。
+- 查询阻塞，回调在主线程；订阅只推送变化值，退出需按相同参数反注册。
+- 控车写动作会改变真实车辆状态；未经确认不要在自动化中直接执行。
+
+## 机器可读 API 清单
+
+- api-index.json：全部 82 个类/嵌套类、447 个公开字段、275 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
+
+## 类索引
+
+- `BinderCalls` — 字段 1 / 方法 2 — index.html#api-BinderCalls
+- `CapAsyncBinder` — 字段 1 / 方法 3 — index.html#api-CapAsyncBinder
+- `CapAsyncBinder.Callback` — 字段 0 / 方法 1 — index.html#api-CapAsyncBinder-Callback
+- `CapClient` — 字段 7 / 方法 8 — index.html#api-CapClient
+- `CapConnection` — 字段 3 / 方法 2 — index.html#api-CapConnection
+- `CapConnection.Callback` — 字段 0 / 方法 2 — index.html#api-CapConnection-Callback
+- `CapResponse` — 字段 5 / 方法 15 — index.html#api-CapResponse
+- `CapResponse.SignalError` — 字段 2 / 方法 1 — index.html#api-CapResponse-SignalError
+- `CapResponse.SignalTime` — 字段 2 / 方法 1 — index.html#api-CapResponse-SignalTime
+- `CapSession` — 字段 3 / 方法 15 — index.html#api-CapSession
+- `CapSession.Sub` — 字段 0 / 方法 0 — index.html#api-CapSession-Sub
+- `CapSignalListener` — 字段 0 / 方法 1 — index.html#api-CapSignalListener
+- `SignalNames` — 字段 67 / 方法 0 — index.html#api-SignalNames
+- `SignalValues` — 字段 0 / 方法 0 — index.html#api-SignalValues
+- `SignalValues.Gear` — 字段 5 / 方法 0 — index.html#api-SignalValues-Gear
+- `SignalValues.DriveMode` — 字段 16 / 方法 0 — index.html#api-SignalValues-DriveMode
+- `SignalValues.UsageMode` — 字段 5 / 方法 0 — index.html#api-SignalValues-UsageMode
+- `SignalValues.CarMode` — 字段 6 / 方法 0 — index.html#api-SignalValues-CarMode
+- `SignalValues.Epb` — 字段 16 / 方法 0 — index.html#api-SignalValues-Epb
+- `SignalValues.Esc` — 字段 5 / 方法 0 — index.html#api-SignalValues-Esc
+- `SignalValues.Hdc` — 字段 9 / 方法 0 — index.html#api-SignalValues-Hdc
+- `SignalValues.Door` — 字段 8 / 方法 0 — index.html#api-SignalValues-Door
+- `SignalValues.Tailgate` — 字段 6 / 方法 0 — index.html#api-SignalValues-Tailgate
+- `SignalValues.CentralLock` — 字段 4 / 方法 0 — index.html#api-SignalValues-CentralLock
+- `SignalValues.LockTrigger` — 字段 11 / 方法 0 — index.html#api-SignalValues-LockTrigger
+- `SignalValues.ChildLock` — 字段 2 / 方法 0 — index.html#api-SignalValues-ChildLock
+- `SignalValues.ExteriorLamp` — 字段 4 / 方法 0 — index.html#api-SignalValues-ExteriorLamp
+- `SignalValues.Lamp` — 字段 2 / 方法 0 — index.html#api-SignalValues-Lamp
+- `SignalValues.Wiper` — 字段 7 / 方法 0 — index.html#api-SignalValues-Wiper
+- `SignalValues.SeatBelt` — 字段 3 / 方法 0 — index.html#api-SignalValues-SeatBelt
+- `SignalValues.Occupied` — 字段 2 / 方法 0 — index.html#api-SignalValues-Occupied
+- `SignalValues.Charging` — 字段 17 / 方法 0 — index.html#api-SignalValues-Charging
+- `SignalValues.ChargeGun` — 字段 6 / 方法 0 — index.html#api-SignalValues-ChargeGun
+- `SignalValues.LeaveLock` — 字段 4 / 方法 0 — index.html#api-SignalValues-LeaveLock
+- `SignalValues.Apa` — 字段 9 / 方法 0 — index.html#api-SignalValues-Apa
+- `SignalValues.Osd` — 字段 9 / 方法 0 — index.html#api-SignalValues-Osd
+- `SignalValues.Binary` — 字段 2 / 方法 0 — index.html#api-SignalValues-Binary
+- `SignalValues.BrakePedal` — 字段 3 / 方法 0 — index.html#api-SignalValues-BrakePedal
+- `SignalValues.Anp` — 字段 2 / 方法 0 — index.html#api-SignalValues-Anp
+- `VehicleControl` — 字段 2 / 方法 12 — index.html#api-VehicleControl
+- `VehicleStatus` — 字段 0 / 方法 39 — index.html#api-VehicleStatus
+- `VehicleStatus.Read` — 字段 1 / 方法 3 — index.html#api-VehicleStatus-Read
+- `JiduCallException` — 字段 3 / 方法 3 — index.html#api-JiduCallException
+- `JiduTimeoutException` — 字段 1 / 方法 1 — index.html#api-JiduTimeoutException
+- `CityInfo` — 字段 4 / 方法 1 — index.html#api-CityInfo
+- `DistrictInfo` — 字段 5 / 方法 1 — index.html#api-DistrictInfo
+- `EngineStatusBinder` — 字段 1 / 方法 3 — index.html#api-EngineStatusBinder
+- `EngineStatusBinder.Callback` — 字段 0 / 方法 1 — index.html#api-EngineStatusBinder-Callback
+- `ExportBody` — 字段 3 / 方法 8 — index.html#api-ExportBody
+- `GuidanceBinder` — 字段 4 / 方法 3 — index.html#api-GuidanceBinder
+- `GuidanceBinder.Callback` — 字段 0 / 方法 15 — index.html#api-GuidanceBinder-Callback
+- `GuidanceTbt` — 字段 6 / 方法 1 — index.html#api-GuidanceTbt
+- `MapAbilityBinder` — 字段 1 / 方法 3 — index.html#api-MapAbilityBinder
+- `MapAbilityBinder.Callback` — 字段 0 / 方法 3 — index.html#api-MapAbilityBinder-Callback
+- `MapClient` — 字段 41 / 方法 32 — index.html#api-MapClient
+- `MapConnection` — 字段 3 / 方法 2 — index.html#api-MapConnection
+- `MapConnection.Callback` — 字段 0 / 方法 2 — index.html#api-MapConnection-Callback
+- `MapJson` — 字段 0 / 方法 16 — index.html#api-MapJson
+- `MapMatch` — 字段 36 / 方法 1 — index.html#api-MapMatch
+- `MapMatch.TunnelAhead` — 字段 3 / 方法 0 — index.html#api-MapMatch-TunnelAhead
+- `MapMatch.TunnelState` — 字段 4 / 方法 0 — index.html#api-MapMatch-TunnelState
+- `MapSession` — 字段 0 / 方法 29 — index.html#api-MapSession
+- `MapSession.Registrar` — 字段 0 / 方法 2 — index.html#api-MapSession-Registrar
+- `MapSession.Remote` — 字段 0 / 方法 1 — index.html#api-MapSession-Remote
+- `MapStatusBinder` — 字段 1 / 方法 3 — index.html#api-MapStatusBinder
+- `MapStatusBinder.Callback` — 字段 0 / 方法 3 — index.html#api-MapStatusBinder-Callback
+- `MapVersion` — 字段 13 / 方法 5 — index.html#api-MapVersion
+- `McGeoPoint` — 字段 9 / 方法 2 — index.html#api-McGeoPoint
+- `McPoint` — 字段 7 / 方法 3 — index.html#api-McPoint
+- `McRoutePoint` — 字段 18 / 方法 4 — index.html#api-McRoutePoint
+- `PositionBinder` — 字段 1 / 方法 3 — index.html#api-PositionBinder
+- `PositionBinder.Callback` — 字段 0 / 方法 1 — index.html#api-PositionBinder-Callback
+- `RemainInfo` — 字段 8 / 方法 1 — index.html#api-RemainInfo
+- `RemainInfo.Way` — 字段 3 / 方法 0 — index.html#api-RemainInfo-Way
+- `RemainText` — 字段 3 / 方法 1 — index.html#api-RemainText
+- `RoadCondition` — 字段 3 / 方法 1 — index.html#api-RoadCondition
+- `RouteResult` — 字段 5 / 方法 1 — index.html#api-RouteResult
+- `RouteStatusBinder` — 字段 1 / 方法 3 — index.html#api-RouteStatusBinder
+- `RouteStatusBinder.Callback` — 字段 0 / 方法 2 — index.html#api-RouteStatusBinder-Callback
+- `SendRoute` — 字段 3 / 方法 1 — index.html#api-SendRoute
+- `SdkChecks` — 字段 0 / 方法 1 — index.html#api-SdkChecks
+- `ServiceBinding` — 字段 0 / 方法 7 — index.html#api-ServiceBinding
+
+## 来源优先级
+
+源码签名 > docs/*.md > 本文档。协议样本来自 2026-12-03 一次实车导出；只出现过一次的取值不当作通用枚举。

@@ -19,9 +19,17 @@ public final class CapResponse {
     public static final String OK = "0";
 
     private final PersistableBundle bundle;
+    private final boolean valid;
 
     public CapResponse(PersistableBundle bundle) {
         this.bundle = bundle == null ? new PersistableBundle() : bundle;
+        // 空 bundle 意味着服务端没有给出任何可用信息，不能当成成功。
+        this.valid = bundle != null && bundle.size() > 0;
+    }
+
+    /** 服务端是否确实返回了内容。false 时不要用 success() 的结果做判断。 */
+    public boolean valid() {
+        return valid;
     }
 
     public PersistableBundle bundle() {

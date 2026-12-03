@@ -1,16 +1,15 @@
 package com.jidu.carsdk.map;
 
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.content.ServiceConnection;
 import android.os.IBinder;
+
+import com.jidu.carsdk.ServiceBinding;
 
 /**
  * 显式绑定 com.jidu.map.voice.service.MapService。
  * 库清单已声明定位权限和地图包查询。手写 Binder 不传语音 SDK 的版本字符串。
  */
-public final class MapConnection implements ServiceConnection {
+public final class MapConnection extends ServiceBinding {
     public static final String PACKAGE_NAME = "com.jidu.map";
     public static final String SERVICE_CLASS = "com.jidu.map.voice.service.MapService";
     public static final String ACTION = "jidu.intent.action.MapService";
@@ -21,38 +20,15 @@ public final class MapConnection implements ServiceConnection {
         void onDisconnected();
     }
 
-    private final Context app;
     private final Callback callback;
     private MapSession session;
-    private boolean bound;
-    private boolean released;
 
     public MapConnection(Context context, Callback callback) {
-        if (context == null || callback == null) {
-            throw new IllegalArgumentException("context/callback");
+        super(context);
+        if (callback == null) {
+            throw new IllegalArgumentException("callback");
         }
-        this.app = context.getApplicationContext();
         this.callback = callback;
-    }
-
-    public boolean bind() {
-        if (bound) {
-            return true;
-        }
-        released = false;
-        Intent intent = new Intent(ACTION);
-        intent.setComponent(new ComponentName(PACKAGE_NAME, SERVICE_CLASS));
-        bound = app.bindService(intent, this, Context.BIND_AUTO_CREATE);
-        return bound;
-    }
-
-    public void unbind() {
-        released = true;
-        closeSession();
-        if (bound) {
-            app.unbindService(this);
-            bound = false;
-        }
     }
 
     public MapSession session() {
@@ -60,25 +36,33 @@ public final class MapConnection implements ServiceConnection {
     }
 
     @Override
-    public void onServiceConnected(ComponentName name, IBinder service) {
-        if (released) {
-            return;
-        }
-        session = new MapSession(new MapClient(service));
+    protected String packageName() {
+        return PACKAGE_NAME;
+    }
+
+    @Override
+    protected String serviceClass() {
+        return SERVICE_CLASS;
+    }
+
+    @Override
+    protected String action() {
+        return ACTION;
+    }
+
+    @Override
+    protected void onBinderConnected(IBinder binder) {
+        session = new MapSession(new MapClient(binder));
         callback.onConnected(session);
     }
 
     @Override
-    public void onServiceDisconnected(ComponentName name) {
-        closeSession();
-        callback.onDisconnected();
-    }
-
-    private void closeSession() {
+    protected void onBinderDisconnected() {
         MapSession current = session;
         session = null;
         if (current != null) {
             current.close();
         }
+        callback.onDisconnected();
     }
 }
