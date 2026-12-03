@@ -74,6 +74,61 @@ public final class CapResponse {
         return Integer.valueOf(value.intValue());
     }
 
+    /**
+     * 整包 ErrCode 不是 "0"，或 ErrJson 里这一路的 code 不是 "0"，这一路作废。
+     * ErrCode 缺失时只看这一路。
+     */
+    public boolean usable(String signal) {
+        if (signal == null) {
+            return false;
+        }
+        String code = errCode();
+        if (code != null && !OK.equals(code)) {
+            return false;
+        }
+        for (SignalError error : errors()) {
+            if (signal.equals(error.signal) && error.code != null && !OK.equals(error.code)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 按文档列出的结果键，取第一个可用且存在的值。全局失败时返回 null。空字符串会保留。 */
+    public String first(String... keys) {
+        String code = errCode();
+        if (keys == null || (code != null && !OK.equals(code))) {
+            return null;
+        }
+        for (String key : keys) {
+            if (key == null || !usable(key) || !bundle.containsKey(key)) {
+                continue;
+            }
+            return bundle.getString(key);
+        }
+        return null;
+    }
+
+    public Double firstNumber(String... keys) {
+        String raw = first(keys);
+        if (raw == null || raw.length() == 0) {
+            return null;
+        }
+        try {
+            return Double.valueOf(raw.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    public Integer firstInteger(String... keys) {
+        Double value = firstNumber(keys);
+        if (value == null || value.isNaN() || value.isInfinite()) {
+            return null;
+        }
+        return Integer.valueOf(value.intValue());
+    }
+
     public List<SignalError> errors() {
         return readErrors(bundle.getString(ERR_JSON));
     }

@@ -1,0 +1,312 @@
+package com.jidu.carsdk.map;
+
+import android.os.IBinder;
+import android.os.Parcel;
+import android.os.RemoteException;
+
+/** IMapBinder。查询返回空串表示引擎还没有这份数据，不要当 JSON 解析。 */
+public final class MapClient {
+    public static final String DESCRIPTOR = "com.jidu.navi.exportservice.IMapBinder";
+
+    public static final int TRANSACTION_REGISTER_POSITION = 1;
+    public static final int TRANSACTION_UNREGISTER_POSITION = 2;
+    public static final int TRANSACTION_REGISTER_GUIDANCE = 3;
+    public static final int TRANSACTION_UNREGISTER_GUIDANCE = 4;
+    public static final int TRANSACTION_REGISTER_ABILITY = 5;
+    public static final int TRANSACTION_UNREGISTER_ABILITY = 6;
+    public static final int TRANSACTION_REGISTER_STATUS = 7;
+    public static final int TRANSACTION_UNREGISTER_STATUS = 8;
+    public static final int TRANSACTION_REGISTER_ROUTE = 9;
+    public static final int TRANSACTION_UNREGISTER_ROUTE = 10;
+    public static final int TRANSACTION_REGISTER_ENGINE = 11;
+    public static final int TRANSACTION_UNREGISTER_ENGINE = 12;
+    public static final int TRANSACTION_SET_CLIENT_ID = 13;
+    public static final int TRANSACTION_LAST_LOCATION = 14;
+    public static final int TRANSACTION_ADDRESS = 15;
+    public static final int TRANSACTION_WAY_POINTS = 16;
+    public static final int TRANSACTION_END_POINT = 17;
+    public static final int TRANSACTION_NAVIGATION = 18;
+    public static final int TRANSACTION_START_ROUTE = 19;
+    public static final int TRANSACTION_SELECT_ROUTE = 20;
+    public static final int TRANSACTION_DISTRICT = 21;
+    public static final int TRANSACTION_BAIDU_VERSION = 23;
+    public static final int TRANSACTION_GUIDANCE_TBT = 24;
+    public static final int TRANSACTION_ROAD_CONDITION = 25;
+    public static final int TRANSACTION_SUPPLY = 26;
+    public static final int TRANSACTION_MAP_VIEW = 27;
+    public static final int TRANSACTION_MAP_VERSION = 28;
+    public static final int TRANSACTION_FORMAT_REMAIN = 29;
+    public static final int TRANSACTION_FOREGROUND = 30;
+    public static final int TRANSACTION_ENGINE = 32;
+    public static final int TRANSACTION_ANP = 33;
+
+    public static final int ENGINE_NOT_READY = 0;
+    public static final int ENGINE_NO_LOCATION = 1;
+    public static final int ENGINE_READY = 2;
+    public static final int NAV_START = 0;
+    public static final int NAV_END = 1;
+    public static final int NAV_CONTINUE = 2;
+    public static final int ADDRESS_HOME = 1;
+    public static final int ADDRESS_COMPANY = 2;
+
+    private final IBinder remote;
+
+    public MapClient(IBinder remote) {
+        if (remote == null) {
+            throw new IllegalArgumentException("remote");
+        }
+        this.remote = remote;
+    }
+
+    public void setClientId(String packageName) throws RemoteException {
+        transactVoid(TRANSACTION_SET_CLIENT_ID, packageName);
+    }
+
+    public void registerPosition(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_REGISTER_POSITION, listener);
+    }
+
+    public void unregisterPosition(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_UNREGISTER_POSITION, listener);
+    }
+
+    public void registerGuidance(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_REGISTER_GUIDANCE, listener);
+    }
+
+    public void unregisterGuidance(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_UNREGISTER_GUIDANCE, listener);
+    }
+
+    public void registerAbility(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_REGISTER_ABILITY, listener);
+    }
+
+    public void unregisterAbility(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_UNREGISTER_ABILITY, listener);
+    }
+
+    public void registerStatus(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_REGISTER_STATUS, listener);
+    }
+
+    public void unregisterStatus(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_UNREGISTER_STATUS, listener);
+    }
+
+    public void registerRoute(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_REGISTER_ROUTE, listener);
+    }
+
+    public void unregisterRoute(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_UNREGISTER_ROUTE, listener);
+    }
+
+    public void registerEngine(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_REGISTER_ENGINE, listener);
+    }
+
+    public void unregisterEngine(IBinder listener) throws RemoteException {
+        transactBinder(TRANSACTION_UNREGISTER_ENGINE, listener);
+    }
+
+    public String getLastLocation() throws RemoteException {
+        return transactString(TRANSACTION_LAST_LOCATION);
+    }
+
+    public String getAddress(int type) throws RemoteException {
+        return transactString(TRANSACTION_ADDRESS, type);
+    }
+
+    public String getAllWayPoints() throws RemoteException {
+        return transactString(TRANSACTION_WAY_POINTS);
+    }
+
+    public String getEndPoint() throws RemoteException {
+        return transactString(TRANSACTION_END_POINT);
+    }
+
+    public String navigationControl(int state, String operationType) throws RemoteException {
+        return transactString(TRANSACTION_NAVIGATION, state, operationType);
+    }
+
+    public String startRoute(String routeParams, String operationType) throws RemoteException {
+        return transactString(TRANSACTION_START_ROUTE, routeParams, operationType);
+    }
+
+    public void selectRoute(int index) throws RemoteException {
+        transactVoid(TRANSACTION_SELECT_ROUTE, index);
+    }
+
+    public String getLastDistrictDetailInfo() throws RemoteException {
+        return transactString(TRANSACTION_DISTRICT);
+    }
+
+    public String getBaiBuSDKVersion() throws RemoteException {
+        return transactString(TRANSACTION_BAIDU_VERSION);
+    }
+
+    public String getGuidanceTbtInfo() throws RemoteException {
+        return transactString(TRANSACTION_GUIDANCE_TBT);
+    }
+
+    public String getCurrentRoadCondition() throws RemoteException {
+        return transactString(TRANSACTION_ROAD_CONDITION);
+    }
+
+    public String getGuidanceSupplyStatus() throws RemoteException {
+        return transactString(TRANSACTION_SUPPLY);
+    }
+
+    public String getMapViewState() throws RemoteException {
+        return transactString(TRANSACTION_MAP_VIEW);
+    }
+
+    public String getMapVersionInfo() throws RemoteException {
+        return transactString(TRANSACTION_MAP_VERSION);
+    }
+
+    public String formatRemainInfo(String json) throws RemoteException {
+        return transactString(TRANSACTION_FORMAT_REMAIN, json);
+    }
+
+    public String getMapForegroundStatus() throws RemoteException {
+        return transactString(TRANSACTION_FOREGROUND);
+    }
+
+    public int getEngineStatus() throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            remote.transact(TRANSACTION_ENGINE, in, out, 0);
+            out.readException();
+            return out.readInt();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+
+    public String getAnpStatus() throws RemoteException {
+        return transactString(TRANSACTION_ANP);
+    }
+
+    private void transactBinder(int code, IBinder binder) throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            in.writeStrongBinder(binder);
+            remote.transact(code, in, out, 0);
+            out.readException();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+
+    private void transactVoid(int code, String arg) throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            in.writeString(arg);
+            remote.transact(code, in, out, 0);
+            out.readException();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+
+    private void transactVoid(int code, int arg) throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            in.writeInt(arg);
+            remote.transact(code, in, out, 0);
+            out.readException();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+
+    private String transactString(int code) throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            remote.transact(code, in, out, 0);
+            out.readException();
+            return out.readString();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+
+    private String transactString(int code, int arg) throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            in.writeInt(arg);
+            remote.transact(code, in, out, 0);
+            out.readException();
+            return out.readString();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+
+    private String transactString(int code, int arg, String text) throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            in.writeInt(arg);
+            in.writeString(text);
+            remote.transact(code, in, out, 0);
+            out.readException();
+            return out.readString();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+
+    private String transactString(int code, String first, String second) throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            in.writeString(first);
+            in.writeString(second);
+            remote.transact(code, in, out, 0);
+            out.readException();
+            return out.readString();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+
+    private String transactString(int code, String arg) throws RemoteException {
+        Parcel in = Parcel.obtain();
+        Parcel out = Parcel.obtain();
+        try {
+            in.writeInterfaceToken(DESCRIPTOR);
+            in.writeString(arg);
+            remote.transact(code, in, out, 0);
+            out.readException();
+            return out.readString();
+        } finally {
+            out.recycle();
+            in.recycle();
+        }
+    }
+}

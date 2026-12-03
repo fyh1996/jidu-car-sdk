@@ -51,9 +51,21 @@ public final class CapSession {
 
     public CapResponse call(String domain, String subdomain, String action, List<String> data,
                             List<String> interact, long timeoutMs) {
+        return call(domain, subdomain, action, data, interact, timeoutMs, null);
+    }
+
+    /** extra 里的键和 CAP_TIMEOUT 写在同一份 PersistableBundle。关门上锁会带 page_name。 */
+    public CapResponse call(String domain, String subdomain, String action, List<String> data,
+                            PersistableBundle extra) {
+        return call(domain, subdomain, action, data, Collections.<String>emptyList(),
+                CapClient.DEFAULT_TIMEOUT_MS, extra);
+    }
+
+    public CapResponse call(String domain, String subdomain, String action, List<String> data,
+                            List<String> interact, long timeoutMs, PersistableBundle extra) {
         checkOpen();
         try {
-            return new CapResponse(client.interactSync(domain, subdomain, action, data, interact, timeoutMs));
+            return new CapResponse(client.interactSync(domain, subdomain, action, data, interact, timeoutMs, extra));
         } catch (RemoteException e) {
             throw new JiduCallException(domain + "/" + subdomain + "/" + action, e);
         }
@@ -173,6 +185,26 @@ public final class CapSession {
         }
     }
 
+    /** subscribeSticky：登记后服务端会先尝试推一次当前值。extra 没有就传 null。 */
+    public void subscribeSticky(String signal, int type, PersistableBundle extra, CapSignalListener listener) {
+        if (signal == null || listener == null) {
+            throw new IllegalArgumentException("signal/listener");
+        }
+        checkOpen();
+        synchronized (subs) {
+            boolean first = !has(signal, type);
+            subs.add(new Sub(signal, type, listener));
+            if (first) {
+                try {
+                    client.subscribeSticky(signal, type, extra, binder);
+                } catch (RemoteException e) {
+                    subs.remove(subs.size() - 1);
+                    throw new JiduCallException("subscribeSticky " + signal, e);
+                }
+            }
+        }
+    }
+
     public void unsubscribe(String signal, int type, CapSignalListener listener) {
         synchronized (subs) {
             for (int i = subs.size() - 1; i >= 0; i--) {
@@ -189,6 +221,10 @@ public final class CapSession {
                 }
             }
         }
+    }
+
+    public VehicleStatus status() {
+        return new VehicleStatus(this);
     }
 
     public VehicleControl control() {

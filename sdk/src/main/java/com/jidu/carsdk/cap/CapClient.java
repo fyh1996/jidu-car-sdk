@@ -31,15 +31,21 @@ public final class CapClient {
     public PersistableBundle interactSync(String domain, String subdomain, String action,
                                           List<String> data, List<String> interact, long timeoutMs)
             throws RemoteException {
-        PersistableBundle extra = new PersistableBundle();
-        extra.putLong("CAP_TIMEOUT", timeoutMs);
+        return interactSync(domain, subdomain, action, data, interact, timeoutMs, null);
+    }
+
+    public PersistableBundle interactSync(String domain, String subdomain, String action,
+                                          List<String> data, List<String> interact, long timeoutMs,
+                                          PersistableBundle extra)
+            throws RemoteException {
+        PersistableBundle bundle = timeout(timeoutMs, extra);
         Parcel in = Parcel.obtain();
         Parcel out = Parcel.obtain();
         try {
             in.writeInterfaceToken(DESCRIPTOR);
             writeRouter(in, domain, subdomain, action, data, interact);
             in.writeInt(1);
-            extra.writeToParcel(in, 0);
+            bundle.writeToParcel(in, 0);
             remote.transact(TRANSACTION_INTERACT_SYNC, in, out, 0);
             out.readException();
             if (out.readInt() == 0) {
@@ -55,15 +61,21 @@ public final class CapClient {
     public void interactAsync(String domain, String subdomain, String action,
                               List<String> data, List<String> interact, long timeoutMs, IBinder listener)
             throws RemoteException {
-        PersistableBundle extra = new PersistableBundle();
-        extra.putLong("CAP_TIMEOUT", timeoutMs);
+        interactAsync(domain, subdomain, action, data, interact, timeoutMs, null, listener);
+    }
+
+    public void interactAsync(String domain, String subdomain, String action,
+                              List<String> data, List<String> interact, long timeoutMs,
+                              PersistableBundle extra, IBinder listener)
+            throws RemoteException {
+        PersistableBundle bundle = timeout(timeoutMs, extra);
         Parcel in = Parcel.obtain();
         Parcel out = Parcel.obtain();
         try {
             in.writeInterfaceToken(DESCRIPTOR);
             writeRouter(in, domain, subdomain, action, data, interact);
             in.writeInt(1);
-            extra.writeToParcel(in, 0);
+            bundle.writeToParcel(in, 0);
             in.writeStrongBinder(listener);
             remote.transact(TRANSACTION_INTERACT_ASYNC, in, out, 0);
             out.readException();
@@ -118,6 +130,16 @@ public final class CapClient {
             out.recycle();
             in.recycle();
         }
+    }
+
+    /** 超时和设置附带的 page_name 等键写在同一份 PersistableBundle 里。 */
+    private static PersistableBundle timeout(long timeoutMs, PersistableBundle extra) {
+        PersistableBundle bundle = new PersistableBundle();
+        if (extra != null) {
+            bundle.putAll(extra);
+        }
+        bundle.putLong("CAP_TIMEOUT", timeoutMs);
+        return bundle;
     }
 
     private static void writeRouter(Parcel in, String domain, String subdomain, String action,
