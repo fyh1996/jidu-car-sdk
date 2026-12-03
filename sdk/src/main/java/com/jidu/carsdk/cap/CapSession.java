@@ -1,0 +1,289 @@
+package com.jidu.carsdk.cap;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PersistableBundle;
+import android.os.RemoteException;
+
+import com.jidu.carsdk.JiduCallException;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 已绑定的 CapService。读和写都走 interactSync。
+ * 批量读按 15 个信号一组，和实车验证时的分段一致。
+ * 这些方法会等待车机返回，不要在主线程调用。
+ */
+public final class CapSession {
+    public static final int CHUNK = 15;
+    /** 小于 0：只走通用订阅。 */
+    public static final int TYPE_PROXY = -1;
+    /** 0 到 99：原生支持时走原生，否则退回通用订阅。 */
+    public static final int TYPE_NATIVE_OR_PROXY = 0;
+
+    private final CapClient client;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final List<Sub> subs = new ArrayList<Sub>();
+    private final CapAsyncBinder binder = new CapAsyncBinder(new CapAsyncBinder.Callback() {
+        @Override
+        public void onBundle(PersistableBundle bundle) {
+            dispatch(bundle);
+        }
+    });
+    private boolean closed;
+
+    CapSession(CapClient client) {
+        this.client = client;
+    }
+
+    public CapResponse call(String domain, String subdomain, String action, String... data) {
+        return call(domain, subdomain, action, data == null
+                ? Collections.<String>emptyList() : Arrays.asList(data), Collections.<String>emptyList(),
+                CapClient.DEFAULT_TIMEOUT_MS);
+    }
+
+    public CapResponse call(String domain, String subdomain, String action, List<String> data,
+                            List<String> interact, long timeoutMs) {
+        checkOpen();
+        try {
+            return new CapResponse(client.interactSync(domain, subdomain, action, data, interact, timeoutMs));
+        } catch (RemoteException e) {
+            throw new JiduCallException(domain + "/" + subdomain + "/" + action, e);
+        }
+    }
+
+    public void callAsync(String domain, String subdomain, String action, List<String> data,
+                          final CapSignalListener listener) {
+        checkOpen();
+        try {
+            client.interactAsync(domain, subdomain, action, data, Collections.<String>emptyList(),
+                    CapClient.DEFAULT_TIMEOUT_MS, new CapAsyncBinder(new CapAsyncBinder.Callback() {
+                        @Override
+                        public void onBundle(final PersistableBundle bundle) {
+                            final CapResponse response = new CapResponse(bundle);
+                            main.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    listener.onSignal(actionName(bundle), null, response);
+                                }
+                            });
+                        }
+                    }));
+        } catch (RemoteException e) {
+            throw new JiduCallException(domain + "/" + subdomain + "/" + action, e);
+        }
+    }
+
+    /** carsettings / commonLogic / getSignalsValue。超过 15 个时分段，再合并成一份结果。 */
+    public CapResponse readSignals(String... names) {
+        return readSignals(names == null ? Collections.<String>emptyList() : Arrays.asList(names));
+    }
+
+    public CapResponse readSignals(List<String> names) {
+        if (names == null || names.isEmpty()) {
+            throw new IllegalArgumentException("names");
+        }
+        if (names.size() <= CHUNK) {
+            return call("carsettings", "commonLogic", "getSignalsValue", new ArrayList<String>(names),
+                    Collections.<String>emptyList(), CapClient.DEFAULT_TIMEOUT_MS);
+        }
+        PersistableBundle merged = new PersistableBundle();
+        JSONArray errors = new JSONArray();
+        JSONArray times = new JSONArray();
+        boolean anyCode = false;
+        boolean failed = false;
+        String failCode = null;
+        boolean cached = false;
+        for (int offset = 0; offset < names.size(); offset += CHUNK) {
+            List<String> chunk = names.subList(offset, Math.min(offset + CHUNK, names.size()));
+            CapResponse part = call("carsettings", "commonLogic", "getSignalsValue",
+                    new ArrayList<String>(chunk), Collections.<String>emptyList(), CapClient.DEFAULT_TIMEOUT_MS);
+            String code = part.errCode();
+            if (code != null) {
+                anyCode = true;
+                if (!CapResponse.OK.equals(code) && !failed) {
+                    failed = true;
+                    failCode = code;
+                }
+            }
+            if (part.cached()) {
+                cached = true;
+            }
+            appendJson(errors, part.bundle().getString(CapResponse.ERR_JSON));
+            appendJson(times, part.bundle().getString(CapResponse.CAP_TIME_JSON));
+            for (String key : part.bundle().keySet()) {
+                if (CapResponse.ERR_CODE.equals(key) || CapResponse.ERR_JSON.equals(key)
+                        || CapResponse.CAP_TIME_JSON.equals(key) || CapResponse.CAP_CACHE.equals(key)) {
+                    continue;
+                }
+                String value = part.bundle().getString(key);
+                if (value != null) {
+                    merged.putString(key, value);
+                }
+            }
+        }
+        if (failed) {
+            merged.putString(CapResponse.ERR_CODE, failCode);
+        } else if (anyCode) {
+            merged.putString(CapResponse.ERR_CODE, CapResponse.OK);
+        }
+        if (errors.length() > 0) {
+            merged.putString(CapResponse.ERR_JSON, errors.toString());
+        }
+        if (times.length() > 0) {
+            merged.putString(CapResponse.CAP_TIME_JSON, times.toString());
+        }
+        if (cached) {
+            merged.putString(CapResponse.CAP_CACHE, "1");
+        }
+        return new CapResponse(merged);
+    }
+
+    public CapResponse readBulk() {
+        return readSignals(Arrays.asList(SignalNames.BULK));
+    }
+
+    /**
+     * 登记信号变化。type 用 {@link #TYPE_NATIVE_OR_PROXY} 或 {@link #TYPE_PROXY}。
+     * 同一个信号和 type 第一次登记才会向车机订阅，取消到最后一个监听才 unSubscribe。
+     */
+    public void subscribe(String signal, int type, CapSignalListener listener) {
+        if (signal == null || listener == null) {
+            throw new IllegalArgumentException("signal/listener");
+        }
+        checkOpen();
+        synchronized (subs) {
+            boolean first = !has(signal, type);
+            subs.add(new Sub(signal, type, listener));
+            if (first) {
+                try {
+                    client.subscribe(signal, type, binder);
+                } catch (RemoteException e) {
+                    subs.remove(subs.size() - 1);
+                    throw new JiduCallException("subscribe " + signal, e);
+                }
+            }
+        }
+    }
+
+    public void unsubscribe(String signal, int type, CapSignalListener listener) {
+        synchronized (subs) {
+            for (int i = subs.size() - 1; i >= 0; i--) {
+                Sub sub = subs.get(i);
+                if (sub.signal.equals(signal) && sub.type == type && sub.listener == listener) {
+                    subs.remove(i);
+                }
+            }
+            if (!closed && !has(signal, type)) {
+                try {
+                    client.unsubscribe(signal, type, binder);
+                } catch (RemoteException e) {
+                    throw new JiduCallException("unsubscribe " + signal, e);
+                }
+            }
+        }
+    }
+
+    public VehicleControl control() {
+        return new VehicleControl(this);
+    }
+
+    void close() {
+        List<Sub> copy;
+        synchronized (subs) {
+            closed = true;
+            copy = new ArrayList<Sub>(subs);
+            subs.clear();
+        }
+        for (Sub sub : copy) {
+            try {
+                client.unsubscribe(sub.signal, sub.type, binder);
+            } catch (RemoteException ignored) {
+            }
+        }
+    }
+
+    private void dispatch(final PersistableBundle bundle) {
+        final List<Sub> copy;
+        synchronized (subs) {
+            copy = new ArrayList<Sub>(subs);
+        }
+        final CapResponse response = new CapResponse(bundle);
+        main.post(new Runnable() {
+            @Override
+            public void run() {
+                if (bundle == null) {
+                    return;
+                }
+                for (Sub sub : copy) {
+                    if (!bundle.containsKey(sub.signal)) {
+                        continue;
+                    }
+                    sub.listener.onSignal(sub.signal, bundle.getString(sub.signal), response);
+                }
+            }
+        });
+    }
+
+    private boolean has(String signal, int type) {
+        for (Sub sub : subs) {
+            if (sub.signal.equals(signal) && sub.type == type) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void checkOpen() {
+        if (closed) {
+            throw new IllegalStateException("CAP 已断开");
+        }
+    }
+
+    private static void appendJson(JSONArray into, String raw) {
+        if (raw == null || raw.length() == 0) {
+            return;
+        }
+        try {
+            JSONArray array = new JSONArray(raw);
+            for (int i = 0; i < array.length(); i++) {
+                into.put(array.get(i));
+            }
+        } catch (JSONException e) {
+            JSONObject fallback = new JSONObject();
+            try {
+                fallback.put("signal", "");
+                fallback.put("code", raw);
+                into.put(fallback);
+            } catch (JSONException ignored) {
+            }
+        }
+    }
+
+    private static String actionName(PersistableBundle bundle) {
+        if (bundle == null) {
+            return "";
+        }
+        String action = bundle.getString("action");
+        return action == null ? "" : action;
+    }
+
+    private static final class Sub {
+        final String signal;
+        final int type;
+        final CapSignalListener listener;
+
+        Sub(String signal, int type, CapSignalListener listener) {
+            this.signal = signal;
+            this.type = type;
+            this.listener = listener;
+        }
+    }
+}

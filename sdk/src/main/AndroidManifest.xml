@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="com.jiduauto.carservice.permission.CAP_SERVICE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <queries>
+        <package android:name="com.jidu.capservice" />
+        <package android:name="com.jidu.map" />
+        <intent>
+            <action android:name="service.intent.action.CAP" />
+        </intent>
+        <intent>
+            <action android:name="jidu.intent.action.MapService" />
+        </intent>
+    </queries>
+</manifest>
