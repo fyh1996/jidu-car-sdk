@@ -10,7 +10,7 @@
 
 ## 阅读顺序
 
-- 概览：https://fyh1996.github.io/jidu-car-sdk/site/index.html#overview
+- 概览（含 AI 友好说明与推荐抓取顺序）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#overview-ai-docs
 - 安装（JitPack / AAR / 权限）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#install
 - 快速上手（首次车况与导航）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#quickstart
 - 车况与控车：https://fyh1996.github.io/jidu-car-sdk/site/index.html#cap
@@ -21,6 +21,7 @@
 - 可靠性机制（主线程检查 / 硬超时 / 连接状态机 / 错误分类 / 订阅一致性）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#reliability
 - 声明了但服务端不调用的导航回调（含前向测速摄像头）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#map-unused-callbacks
 - 常见问题：https://fyh1996.github.io/jidu-car-sdk/site/index.html#faq
+- 免责声明（第三方非官方、责任与风险）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#disclaimer
 
 ## 关键约定
 

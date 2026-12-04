@@ -33,10 +33,12 @@
   },
   "hasPart": [
     {"@type": "TechArticle", "name": "概览", "url": "#overview"},
+    {"@type": "TechArticle", "name": "AI 友好型文档与用法", "url": "#overview-ai-docs"},
     {"@type": "TechArticle", "name": "安装", "url": "#install"},
     {"@type": "TechArticle", "name": "快速上手", "url": "#quickstart"},
     {"@type": "TechArticle", "name": "完整 API 参考", "url": "#api-reference"},
-    {"@type": "TechArticle", "name": "供 AI 与工具使用的说明", "url": "#ai-context"}
+    {"@type": "TechArticle", "name": "供 AI 与工具使用的说明", "url": "#ai-context"},
+    {"@type": "TechArticle", "name": "免责声明", "url": "#disclaimer"}
   ]
 }
 </script>
@@ -162,6 +164,7 @@
     color: var(--green-dark); background: var(--green-soft);
     border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px;
   }
+  .search-wrap { position: relative; flex: none; }
   .search-box { position: relative; width: 210px; }
   .search-box input {
     width: 100%; height: 34px; padding: 0 46px 0 34px;
@@ -170,25 +173,70 @@
     transition: border-color .15s, background .15s, box-shadow .15s;
   }
   .search-box input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--focus-ring); outline: none; }
-  .search-box svg { position: absolute; left: 11px; top: 10px; color: var(--muted); }
+  .search-box svg { position: absolute; left: 11px; top: 10px; color: var(--muted); pointer-events: none; }
   .search-box kbd {
     position: absolute; right: 9px; top: 8px;
     font-size: 11px; color: var(--muted); background: var(--surface);
     border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; line-height: 16px;
+    pointer-events: none;
+  }
+  .search-results {
+    display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    min-width: 280px; max-height: min(60vh, 360px); overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: var(--shadow), 0 12px 40px rgba(36, 24, 56, .12);
+    z-index: 60; padding: 6px;
+  }
+  .search-wrap.is-open .search-results { display: block; }
+  .search-hit {
+    display: block; width: 100%; text-align: left; border: 0; background: transparent;
+    padding: 8px 10px; border-radius: 7px; cursor: pointer; color: inherit; font: inherit;
+    transition: background .12s;
+  }
+  .search-hit:hover,
+  .search-hit:focus-visible,
+  .search-hit.is-active { background: var(--green-soft); outline: none; }
+  .search-hit strong { display: block; font-size: 13px; color: var(--navy); font-weight: 600; }
+  .search-hit span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .search-empty {
+    padding: 12px 10px; font-size: 12.5px; color: var(--muted); text-align: center;
+  }
+  .doc-page h2[id],
+  .doc-page h3[id],
+  .doc-page h4[id],
+  .doc-page article.api-class[id] {
+    scroll-margin-top: calc(var(--nav-h) + 14px);
   }
   .icon-link {
     display: inline-flex; align-items: center; justify-content: center;
     width: 34px; height: 34px; border-radius: 8px; color: var(--text-soft);
-    transition: background .15s, color .15s;
+    border: 1px solid transparent; background: transparent;
+    transition: background .15s, color .15s, border-color .15s;
   }
-  .icon-link:hover { background: var(--green-soft); color: var(--navy); }
-  .theme-btn {
-    width: 28px; height: 28px; padding: 0; border: 0; appearance: none;
-    color: var(--muted); background: transparent; opacity: .45; cursor: pointer;
+  .icon-link:hover { background: var(--green-soft); color: var(--navy); border-color: var(--line); }
+  button.icon-link {
+    padding: 0; appearance: none; cursor: pointer;
+    font-family: inherit;
   }
-  .theme-btn svg { width: 15px; height: 15px; }
-  .theme-btn:hover,
-  .theme-btn:focus-visible { opacity: .9; background: transparent; color: var(--text-soft); }
+  .theme-toggle {
+    color: var(--muted);
+    background: var(--bg-soft);
+    border-color: var(--border);
+  }
+  .theme-toggle:hover,
+  .theme-toggle:focus-visible {
+    color: var(--green-deep);
+    background: var(--green-soft);
+    border-color: var(--line);
+  }
+  .theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .theme-toggle .icon-moon { stroke-width: 1.75; }
+  .theme-toggle .icon-sun { stroke-width: 1.75; }
   .menu-btn {
     display: none; align-items: center; gap: 6px;
     border: 1px solid var(--border); background: var(--surface); color: var(--navy);
@@ -207,6 +255,17 @@
     padding: 28px 18px 48px 26px;
     border-right: 1px solid var(--border); background: var(--bg);
   }
+  .side-home {
+    display: none;
+    margin: 0 12px 18px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--green-deep);
+    background: var(--green-soft);
+  }
+  .side-home:hover { color: var(--green-deep); }
   .nav-group { margin-bottom: 24px; }
   .nav-title {
     font-size: 11px; font-weight: 700; letter-spacing: .12em;
@@ -269,10 +328,23 @@
   li { margin: 5px 0; }
   strong { color: var(--navy); }
   .lead { font-size: 16px; color: var(--text-soft); max-width: 720px; }
-  p code, li code, td code, h3 code, h4 code {
+  p code, li code, h3 code, h4 code {
     font-size: .88em; color: var(--green-deep);
     background: var(--green-softer); border: 1px solid var(--line);
     padding: 1px 5px; border-radius: 5px; white-space: nowrap;
+  }
+  .table-wrap td code {
+    display: inline-block;
+    max-width: 100%;
+    font-size: .86em; line-height: 1.45;
+    color: var(--green-deep);
+    background: var(--green-softer); border: 1px solid var(--line);
+    padding: 4px 8px; border-radius: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    vertical-align: top;
+    box-sizing: border-box;
   }
 
   /* ===== Hero ===== */
@@ -338,7 +410,7 @@
   th { background: var(--bg-soft); color: var(--navy); font-weight: 700; white-space: nowrap; }
   tr:last-child td { border-bottom: 0; }
   tbody tr:hover { background: var(--bg-soft); }
-  td:first-child { white-space: nowrap; }
+  .table-wrap td { min-width: 0; }
 
   /* ===== 代码块 ===== */
   .code-block {
@@ -448,7 +520,6 @@
   .api-count { display: inline-block; font-size: 11px; color: var(--green-deep); background: var(--green-soft); border-radius: 999px; padding: 0 7px; margin-left: 4px; }
   .api-group .table-wrap { margin: 0; border: 0; border-radius: 0; border-top: 1px solid var(--border); }
   .api-group table { min-width: 560px; }
-  .api-group td code { white-space: normal; word-break: break-word; }
   .api-values { margin-top: 5px; }
   .api-values summary { cursor: pointer; font-size: 11.5px; color: var(--green-dark); }
   .api-value-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 10px; max-height: 230px; overflow-y: auto; padding: 8px 0 2px; }
@@ -470,15 +541,41 @@
     background: var(--accent); margin-bottom: 12px;
   }
   .doc-page.is-active { animation: page-in .18s ease; }
-  .theme-btn .icon-sun { display: none; }
-  html[data-theme="dark"] .theme-btn .icon-moon { display: none; }
-  html[data-theme="dark"] .theme-btn .icon-sun { display: block; }
-  .hero-art .frame { fill: var(--surface); stroke: var(--border); }
-  .hero-art .route { stroke: var(--accent); }
-  .hero-art .dot-ink { fill: var(--navy); }
-  .hero-art .dot-accent { fill: var(--accent); }
-  .hero-art .chip { fill: var(--green-soft); stroke: var(--line); }
-  .hero-art .chip-text { fill: var(--green-deep); }
+  .theme-toggle .icon-sun { display: none; }
+  html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+  html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  .hero-art .frame,
+  .arch-diagram .frame { fill: var(--surface); stroke: var(--border); }
+  .hero-art .route,
+  .arch-diagram .route { stroke: var(--accent); fill: none; }
+  .hero-art .dot-ink,
+  .arch-diagram .dot-ink { fill: var(--navy); }
+  .hero-art .dot-accent,
+  .arch-diagram .dot-accent { fill: var(--accent); }
+  .hero-art .chip,
+  .arch-diagram .chip { fill: var(--green-soft); stroke: var(--line); }
+  .hero-art .chip-text,
+  .arch-diagram .chip-text { fill: var(--green-deep); }
+  .arch-diagram text {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  .arch-diagram .label-title { fill: var(--navy); font-size: 13px; font-weight: 700; }
+  .arch-diagram .label-sub { fill: var(--text-soft); font-size: 11px; }
+  .arch-diagram .chip-sub { fill: var(--text-soft); font-size: 10px; }
+  .arch-diagram .chip-text { font-size: 11px; font-weight: 700; }
+  .arch-diagram .label-arrow {
+    fill: var(--green-dark); font-size: 11px; font-weight: 700; letter-spacing: .02em;
+  }
+  .arch-diagram {
+    margin: 22px 0 26px; padding: 20px 18px 14px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg-soft); box-shadow: var(--shadow);
+  }
+  .arch-diagram svg { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto; }
+  .arch-diagram figcaption {
+    max-width: 720px; margin: 12px auto 0; text-align: center;
+    font-size: 13px; line-height: 1.55; color: var(--text-soft);
+  }
   @keyframes page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -492,6 +589,7 @@
   @media (max-width: 900px) {
     .menu-btn { display: inline-flex; }
     .top-nav { display: none; }
+    .side-home { display: block; }
     .search-box { width: 160px; }
     .layout { grid-template-columns: 1fr; }
     .sidebar { display: none; position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 45; width: 100%; height: calc(100vh - var(--nav-h)); border-right: 0; }
@@ -502,7 +600,10 @@
     .hero h1 { font-size: 28px; }
   }
   @media (max-width: 560px) {
-    .search-box { display: none; }
+    .search-wrap { flex: 1; min-width: 0; max-width: 140px; }
+    .search-box { width: 100%; }
+    .search-box kbd { display: none; }
+    .search-results { min-width: 0; left: auto; right: 0; width: min(100vw - 40px, 320px); }
     .brand-name small { display: none; }
     .version-pill { display: none; }
   }
@@ -518,6 +619,7 @@
     <span class="brand-name">jidu-car-sdk<small>文档</small></span>
   </a>
   <nav class="top-nav" aria-label="主导航">
+    <a href="../index.html">首页</a>
     <a class="active" href="#overview">指南</a>
     <a href="#api-reference">API 参考</a>
     <a href="#binder">协议说明</a>
@@ -525,14 +627,17 @@
   </nav>
   <div class="nav-spacer"></div>
   <span class="version-pill">1.0.0</span>
-  <div class="search-box">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="navSearch" type="search" placeholder="搜索文档" aria-label="搜索文档">
-    <kbd>/</kbd>
+  <div class="search-wrap" id="searchWrap">
+    <div class="search-box">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="navSearch" type="search" placeholder="搜索文档" aria-label="搜索文档" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+      <kbd>/</kbd>
+    </div>
+    <div class="search-results" id="searchResults" role="listbox" aria-label="搜索结果" aria-hidden="true"></div>
   </div>
-  <button class="icon-link theme-btn" id="themeBtn" type="button" aria-label="切换深色模式" title="切换深色模式">
-    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>
-    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  <button class="icon-link theme-toggle" id="themeBtn" type="button" aria-label="切换深色模式" title="切换深色模式">
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
   </button>
   <a class="icon-link" href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.69c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
@@ -541,6 +646,7 @@
 
 <div class="layout">
   <aside class="sidebar" id="sidebar">
+    <a class="side-home" href="../index.html">首页</a>
     <nav aria-label="文档目录">
       <div class="nav-group">
         <div class="nav-title">指南</div>
@@ -564,6 +670,7 @@
         <a href="#reliability">可靠性机制</a>
         <a href="#boundaries">协议边界</a>
         <a href="#faq">常见问题</a>
+        <a href="#disclaimer">免责声明</a>
         <a href="#resources">相关资源</a>
       </div>
     </nav>
@@ -603,38 +710,113 @@
         </div>
       </div>
 
-      <h3 id="architecture">基本调用</h3>
-      <p>以下示例演示如何绑定 CAP 服务并读取表显电量。控车与导航采用相同模式：先建立连接，再在后台线程上调用会话方法。</p>
-      <div class="code-block">
-        <div class="code-head"><span class="lang">Java</span><span class="code-name">读表显电量</span><button class="copy-btn" type="button">复制</button></div>
-        <pre><code>CapConnection connection = new CapConnection(context, new CapConnection.Callback() {
-    @Override
-    public void onConnected(CapSession session) {
-        // readSignals 阻塞至车机返回，不得在主线程调用
-        CapResponse response = session.readSignals("MWHVSOCDisplaySoc");
-        if (response.success()) {
-            String soc = response.get("MWHVSOCDisplaySoc");
-        }
-    }
-
-    @Override
-    public void onDisconnected() {}
-});
-connection.bind();</code></pre>
+      <div class="custom-block danger">
+        <div class="block-title">第三方项目 · 免责声明</div>
+        <p>jidu-car-sdk 为社区维护的<strong>第三方</strong>开源库，与极越（JIDU）官方及其关联方<strong>无隶属、授权或合作关系</strong>。集成或使用本 SDK 前，请阅读<a href="#disclaimer">完整免责声明</a>；因使用本库产生的任何后果与风险均由使用者自行承担，作者及贡献者不承担法律责任。</p>
       </div>
-      <p>该示例包含三个步骤：</p>
-      <ol class="steps">
-        <li><code>bind()</code> 绑定 <code>com.jidu.capservice</code>。连接建立后，<code>onConnected</code> 收到 <code>CapSession</code>。</li>
-        <li><code>readSignals</code> 按信号名同步读取。仅当 <code>success()</code> 返回 true 时，<code>get</code> 的返回值才有效。该调用会阻塞，必须在后台线程执行。</li>
-        <li>页面退出时调用 <code>unbind()</code>。包含线程调度的完整示例见 <a href="#first-cap">第一次读取车况</a>。</li>
-      </ol>
-      <p>控车使用同一 <code>CapSession</code> 的 <code>control()</code>。导航使用独立的 <code>MapConnection</code>：连接成功后先调用 <code>setClientId</code>，再查询剩余信息或注册监听。信号名、控车动作与导航接口见对应章节。</p>
+
+      <h3 id="what-is">这是什么</h3>
+      <p class="lead">jidu-car-sdk 是第三方 Android 库，把极越车机上的两套系统服务封装成类型安全的 Java API。你的 App 不直接拼装 Binder 事务，而是通过连接类建立会话，再读信号、下控车指令或拉地图数据。</p>
+      <p>库随 AAR 合并清单中的权限与包可见性声明；业务方仍需在极越车机上安装 APK，并在运行时处理定位等权限。协议细节以仓库内 <code>docs/protocol/</code> 记录为准，本页只说明整体形状。</p>
+
+      <h3 id="architecture">架构概览</h3>
+      <p>通信一律是 <strong>应用进程 ↔ 车机系统服务</strong> 的 Android Binder，没有云端 REST。CAP 与地图是<strong>两条独立绑定</strong>，各自有 Connection → Session → 读写/回调，生命周期互不替代。</p>
+
+      <figure class="arch-diagram" aria-labelledby="arch-diagram-caption">
+        <svg viewBox="0 0 800 188" role="img" aria-labelledby="arch-diagram-title arch-diagram-desc">
+          <title id="arch-diagram-title">App 经 jidu-car-sdk 连接车机系统服务</title>
+          <desc id="arch-diagram-desc">你的应用调用 SDK，SDK 通过 Binder 分别绑定 CapService 与 MapService。</desc>
+          <defs>
+            <marker id="arch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0 0 L8 4 L0 8 Z" class="dot-accent"/>
+            </marker>
+          </defs>
+
+          <!-- 三列卡片，列间距留给箭头，标签不压线 -->
+          <rect class="frame" x="8" y="8" width="168" height="172" rx="12"/>
+          <rect class="frame" x="276" y="8" width="248" height="172" rx="12"/>
+          <rect class="frame" x="624" y="8" width="168" height="172" rx="12"/>
+
+          <text class="label-title" x="92" y="78" text-anchor="middle">你的 App</text>
+          <text class="label-sub" x="92" y="98" text-anchor="middle">业务 APK</text>
+          <text class="label-sub" x="92" y="118" text-anchor="middle">与 SDK 同进程</text>
+
+          <text class="label-title" x="400" y="32" text-anchor="middle">jidu-car-sdk</text>
+          <text class="label-sub" x="400" y="50" text-anchor="middle">AAR · com.jidu.carsdk</text>
+          <rect class="chip" x="292" y="64" width="216" height="48" rx="8"/>
+          <text class="chip-text" x="400" y="84" text-anchor="middle">CapConnection → CapSession</text>
+          <text class="chip-sub" x="400" y="100" text-anchor="middle">读信号 · 控车 · 订阅</text>
+          <rect class="chip" x="292" y="122" width="216" height="48" rx="8"/>
+          <text class="chip-text" x="400" y="142" text-anchor="middle">MapConnection → MapSession</text>
+          <text class="chip-sub" x="400" y="158" text-anchor="middle">定位 · 导航 · 回调</text>
+
+          <text class="label-title" x="708" y="32" text-anchor="middle">极越车机</text>
+          <text class="label-sub" x="708" y="50" text-anchor="middle">系统服务</text>
+          <rect class="chip" x="640" y="64" width="136" height="48" rx="8"/>
+          <text class="chip-text" x="708" y="84" text-anchor="middle">CapService</text>
+          <text class="chip-sub" x="708" y="100" text-anchor="middle">com.jidu.capservice</text>
+          <rect class="chip" x="640" y="122" width="136" height="48" rx="8"/>
+          <text class="chip-text" x="708" y="142" text-anchor="middle">MapService</text>
+          <text class="chip-sub" x="708" y="158" text-anchor="middle">com.jidu.map</text>
+
+          <!-- 箭头贴齐芯片中线；文字落在两线之间，不盖住线段 -->
+          <path class="route" d="M184 88 H268" stroke-width="2" marker-end="url(#arch-arrow)"/>
+          <path class="route" d="M184 146 H268" stroke-width="2" marker-end="url(#arch-arrow)"/>
+          <text class="label-arrow" x="226" y="122" text-anchor="middle">Java API</text>
+
+          <path class="route" d="M532 88 H616" stroke-width="2" marker-end="url(#arch-arrow)"/>
+          <path class="route" d="M532 146 H616" stroke-width="2" marker-end="url(#arch-arrow)"/>
+          <text class="label-arrow" x="574" y="122" text-anchor="middle">Binder</text>
+        </svg>
+        <figcaption id="arch-diagram-caption">应用只依赖 SDK 提供的连接与会话类；SDK 负责绑定、事务号与超时，与右侧两个系统服务<strong>分路通信</strong>（无经云端中转）。</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>子系统</th><th>车机包名 / 服务</th><th>SDK 入口</th><th>典型用途</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>CAP 车况与控车</td>
+              <td><code>com.jidu.capservice</code> · CapService</td>
+              <td><code>CapConnection</code> → <code>CapSession</code></td>
+              <td>读整车信号、语义化车况、车门车窗灯光等写操作、信号订阅</td>
+            </tr>
+            <tr>
+              <td>地图导航</td>
+              <td><code>com.jidu.map</code> · MapService</td>
+              <td><code>MapConnection</code> → <code>MapSession</code></td>
+              <td>定位与终点、剩余距离/时间、导航状态与引擎回调</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>一次完整接入通常包含：<strong>安装依赖</strong> → 在后台线程上 <strong>bind / unbind</strong> → 用 <code>CapResponse</code> 或地图模型解析结果 → 退出页面时释放连接与订阅。线程约定、错误码与空结果处理在<a href="#quickstart">快速上手</a>与各专题章节展开，此处不赘述调用细节。</p>
+
+      <h3 id="packages">代码组织</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>包</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td><code>com.jidu.carsdk.cap</code></td><td>CAP 连接与会话、<code>VehicleStatus</code> / <code>VehicleControl</code>、信号名与枚举常量</td></tr>
+            <tr><td><code>com.jidu.carsdk.map</code></td><td>地图连接与会话、导航/定位模型、各 Binder 回调接口</td></tr>
+            <tr><td><code>com.jidu.carsdk</code></td><td>共用绑定工具、超时与调用异常等基础设施</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>公开 API 共 79 个类型，字段与方法清单见<a href="#api-reference">API 参考</a>或<a href="api-index.json">api-index.json</a>。</p>
+
+      <h3 id="runtime">运行环境</h3>
       <div class="custom-block warning">
-        <div class="block-title">运行环境</div>
-        <p>本库依赖极越车机上的系统服务。普通 Android 手机与模拟器没有这些服务，<code>bind()</code> 无法连上。相关接口基于 Binder 与车机协议，并非可在开发机上直接调用的 HTTP API。</p>
+        <div class="block-title">仅极越车机</div>
+        <p>系统服务只存在于极越车机系统镜像中。普通手机、通用模拟器无法完成 <code>bind()</code>；开发机可编译集成，真机联调必须在有车机服务的设备上进行。</p>
       </div>
+      <ul>
+        <li>库 <code>minSdk 30</code>，与车机 Android 11 档对齐；App 的 <code>minSdk</code> 不得低于 30。</li>
+        <li>推荐通过 JitPack 引入 release 构件，见<a href="#install">安装</a>。</li>
+        <li>同步查询会阻塞，回调在主线程——属于全局约束，概览阶段请记住这两点，示例见快速上手。</li>
+      </ul>
 
-      <h3>后续章节</h3>
+      <h3 id="read-next">阅读路径</h3>
       <div class="cards">
         <a class="card" href="#install">
           <div class="icon">1</div>
@@ -657,6 +839,29 @@ connection.bind();</code></pre>
           <p>定位、终点、剩余距离与导航回调。详细方法见 API 参考。</p>
         </a>
       </div>
+
+      <h3 id="overview-ai-docs">AI 友好型文档</h3>
+      <p class="lead">本站在排版上照顾人工阅读，同时在结构上为 <strong>AI 编码助手、RAG 与自动化工具</strong>优化：关键约定可索引、符号可机器检索、章节 URL 稳定，减少「猜 API」和误判 Binder 语义。</p>
+      <div class="custom-block tip">
+        <div class="block-title">具备哪些「AI 友好」特性</div>
+        <p>稳定锚点（如 <code>#cap-control</code>、<code>#api-CapSession</code>）· 静态正文（核心说明不依赖 JS 渲染）· <a href="llms.txt">llms.txt</a> 章节索引 · <a href="api-index.json">api-index.json</a> 全量 API · JSON-LD 与 <code>alternate</code> 链接 · 独立章节 <a href="#ai-context">AI 使用说明</a>（术语表与调用约定）</p>
+      </div>
+
+      <h4 id="overview-ai-how-human">给人阅读</h4>
+      <ul>
+        <li>用左侧目录或上方<a href="#read-next">阅读路径</a>按「安装 → 快速上手 → 专题 → API 参考」顺序看即可。</li>
+        <li>顶栏搜索框可匹配章节标题与 API 类名，结果仅在下拉列表中展示并直达对应段落；左侧目录保持不变。代码块支持一键复制。</li>
+      </ul>
+
+      <h4 id="overview-ai-how-agent">给 AI / Agent 使用（推荐顺序）</h4>
+      <ol class="steps">
+        <li><strong>入口索引：</strong>先抓取 <a href="llms.txt">llms.txt</a>（仓库同步副本亦在 <a href="https://fyh1996.github.io/jidu-car-sdk/llms.txt" target="_blank" rel="noopener">Pages 根路径</a>），获取阅读顺序、关键约定与 79 个类的链接列表。</li>
+        <li><strong>查符号：</strong>用 <a href="api-index.json">api-index.json</a> 按类名 / 方法名定位，再打开 JSON 中的 <code>anchor</code> 或文档 URL 对应段落（如 <code>index.html#api-VehicleControl</code>）。</li>
+        <li><strong>守约束：</strong>生成或审查代码前阅读 <a href="#ai-glossary">术语表</a> 与 <a href="#ai-conventions">调用约定</a>（阻塞查询、主线程回调、<code>CapResponse</code> / 地图空串等）。</li>
+        <li><strong>写操作：</strong>涉及 <code>VehicleControl</code> 时同时参考 <a href="#cap-control">控车 API</a> 红色提示与 <a href="#disclaimer">免责声明</a>；勿在提示词中省略安全门禁。</li>
+        <li><strong>仓库助手入口：</strong>克隆工程时可一并放入上下文 <a href="https://github.com/fyh1996/jidu-car-sdk/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>（极短约定摘要）；协议细节见 <code>docs/protocol/</code> Markdown。</li>
+      </ol>
+      <p>在 Cursor / Claude 等工具中，可将「请先读 llms.txt 与 api-index.json，再按锚点打开 HTML 章节」写入项目规则；需要完整说明时指向本站 <a href="#ai-context">供 AI 与工具使用的说明</a>。</p>
     </section>
 
     <!-- AI 上下文 -->
@@ -733,9 +938,13 @@ connection.bind();</code></pre>
         <li>查询方法会阻塞，请勿在主线程调用；<code>CapSignalListener</code> 与各 Binder 回调会在主线程触发，回调中也不要执行耗时操作。</li>
         <li>订阅只在值变化时推送；退出时用同一组参数反注册。</li>
       </ol>
+      <div class="custom-block danger">
+        <div class="block-title">控车写操作 · 行车安全</div>
+        <p><code>VehicleControl</code> 及自定义写路由会改变实车状态，可能影响行车安全。文档未给出的状态码请勿推断；<strong>禁止</strong>在未经确认的设备、行驶中或无人看管场景下自动执行写动作。</p>
+      </div>
       <div class="custom-block warning">
-        <div class="block-title">自动化限制</div>
-        <p>协议样本来自 2026-12-03 的一次实车导出。文档没有给出的状态码不要推断；控车写动作不要在未经确认的设备或环境上自动执行。</p>
+        <div class="block-title">协议样本范围</div>
+        <p>协议样本来自 2026-12-03 的一次实车导出，不代表所有车型与系统版本。</p>
       </div>
     </section>
 
@@ -931,6 +1140,10 @@ map.bind();
     <section id="cap" class="doc-section">
       <h2>车况与控车</h2>
       <p class="lead"><code>com.jidu.carsdk.cap</code> 封装车机 CAP 服务。每次调用由 <code>domain / subdomain / action / data</code> 四段路由决定；SDK 不提供一次性读取全部车况的接口。</p>
+      <div class="custom-block danger">
+        <div class="block-title">读与写的区别</div>
+        <p><code>VehicleStatus</code>、<code>readSignals</code> 等为<strong>只读</strong>查询。<code>session.control()</code> 与 <code>VehicleControl</code> 下发的是<strong>写指令</strong>，会改变实车状态，并可能影响行车安全。请先完成只读联调，再在安全场景下逐条验证写操作；详见<a href="#cap-control">控车 API</a>中的红色提示。</p>
+      </div>
 
       <h3 id="cap-connect">连接与生命周期</h3>
       <p><code>CapConnection</code> 显式绑定 <code>com.jidu.capservice.CapService</code>，action 为 <code>service.intent.action.CAP</code>。连接成功后回调 <code>onConnected(CapSession)</code>。</p>
@@ -1017,6 +1230,12 @@ map.bind();
 
       <h3 id="cap-control">控车 API</h3>
       <p><code>VehicleControl</code> 把布尔开关转成 <code>"1"</code>／<code>"0"</code>。写动作和读动作共用同一条 <code>interactSync</code> 事务，同样不要在主线程调用。</p>
+
+      <h4 id="cap-control-body">门窗、锁止与车窗</h4>
+      <div class="custom-block danger">
+        <div class="block-title">行车安全 · 车身机构</div>
+        <p>下列写操作可能<strong>开关车门、改变锁止状态或驱动车窗</strong>。误触发可能导致夹伤、物品滑落、行驶中开门窗等风险。须在<strong>车辆静止、挡位安全、人员在场</strong>的环境下操作；禁止在行驶中、无人看管或在公共道路旁无人监护时测试。<code>ErrCode == "0"</code> 只表示车机受理，不保证实际机械结果符合预期。</p>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>方法</th><th>action</th><th>参数</th></tr></thead>
@@ -1029,6 +1248,19 @@ map.bind();
             <tr><td><code>openWindowAllOpenBreathable()</code></td><td>openWindowAllOpenBreathable</td><td>固定 <code>"1"</code></td></tr>
             <tr><td><code>closeAllDoorsThenLockWhenPossible(params)</code></td><td>closeAllDoorsThenLockWhenPossible</td><td>int 转字符串，附带 page_name / action_position</td></tr>
             <tr><td><code>setDoorCentralHmiDoorOpera(params)</code></td><td>setDoorCentralHmiDoorOpera</td><td>int 转字符串，附带同样的 bundle</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 id="cap-control-lights">外部灯光与远光辅助</h4>
+      <div class="custom-block danger">
+        <div class="block-title">行车安全 · 照明</div>
+        <p>下列写操作会改变<strong>外部灯光模式、远近光或自动远光（AHBC）</strong>。不当设置可能影响本车与他车驾驶员视线，增加事故风险。请在开阔、安全的场地验证；夜间道路测试须遵守交通法规，并由具备资质人员操作。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>action</th><th>参数</th></tr></thead>
+          <tbody>
             <tr><td><code>setExteriorLampControl(type)</code></td><td>setExteriorLampControl</td><td>actionType 字符串</td></tr>
             <tr><td><code>setAHBCSwitch(open)</code></td><td>setAHBCSwitch</td><td>开／关</td></tr>
             <tr><td><code>setLight(key, value)</code></td><td>setLight</td><td>灯 key + value</td></tr>
@@ -1048,8 +1280,8 @@ map.bind();
 });</code></pre>
       </div>
       <div class="custom-block danger">
-        <div class="block-title">安全提醒</div>
-        <p>控车会真实影响车辆状态。生产环境请自行增加二次确认、权限校验和失败重试策略；本库只负责按协议下发，不提供安全策略。</p>
+        <div class="block-title">集成与自动化</div>
+        <p>生产环境请为每一次写操作增加<strong>人工二次确认、权限校验、挡位/车速门禁与失败回滚</strong>；禁止在 CI、脚本或未经确认的车辆上批量自动控车。本库只按协议封装下发，<strong>不提供安全策略</strong>；一切行车安全责任由调用方自行承担。完整法律免责见<a href="#disclaimer">免责声明</a>。</p>
       </div>
 
       <h3 id="cap-subscribe">信号订阅</h3>
@@ -1478,6 +1710,10 @@ public void onMapMatchInfoUpdated(String json) {
           </tbody></table></div></details>
       </article>
       <h3 id="api-com-jidu-carsdk-cap">com.jidu.carsdk.cap · 车况与控车</h3>
+      <div class="custom-block danger">
+        <div class="block-title">API 参考 · 控车写操作</div>
+        <p><code>CapSession.control()</code>、<code>VehicleControl</code> 及各写路由方法会下发<strong>车机写指令</strong>（车门、车窗、锁止、外部灯光等），可能影响行车安全。请结合指南<a href="#cap-control">控车 API</a>中的红色提示阅读下列类型说明。</p>
+      </div>
       <article class="api-class" id="api-CapAsyncBinder" data-api-class="CapAsyncBinder">
         <h4><code>CapAsyncBinder</code> <span class="api-kind">class</span></h4>
         <p class="api-desc"><span class="api-muted">源码类注释未给出更多说明。</span></p>
@@ -1626,7 +1862,10 @@ public void onMapMatchInfoUpdated(String json) {
             <tr id="api-CapSession-method-status-1"><td><a href="#api-CapSession-method-status-1"><code>public VehicleStatus status()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-control-1"><td><a href="#api-CapSession-method-control-1"><code>public VehicleControl control()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
           </tbody></table></div></details>
-        
+        <div class="custom-block danger">
+          <div class="block-title"><code>control()</code> · 行车安全</div>
+          <p>返回的 <code>VehicleControl</code> 用于<strong>写控车指令</strong>，不是只读查询。调用前请阅读<a href="#cap-control">控车 API</a>中的风险说明，并自行实现确认与门禁逻辑。</p>
+        </div>
       </article>
       <article class="api-class" id="api-CapSignalListener" data-api-class="CapSignalListener">
         <h4><code>CapSignalListener</code> <span class="api-kind">interface</span></h4>
@@ -2029,6 +2268,10 @@ public void onMapMatchInfoUpdated(String json) {
       </article>
       <article class="api-class" id="api-VehicleControl" data-api-class="VehicleControl">
         <h4><code>VehicleControl</code> <span class="api-kind">class</span></h4>
+        <div class="custom-block danger">
+          <div class="block-title">行车安全</div>
+          <p>本类方法均为<strong>写操作</strong>，可能改变车门、车窗、锁止与外部灯光等实车状态，并影响行车安全。请在安全场景下使用，并参考<a href="#cap-control-body">门窗与车窗</a>、<a href="#cap-control-lights">灯光</a>分组的说明。</p>
+        </div>
         <p class="api-desc"><span class="api-muted">源码类注释未给出更多说明。</span></p>
         <details class="api-group" open><summary>字段 <span class="api-count">2</span></summary>
           <div class="table-wrap"><table><thead><tr><th>字段</th><th>类型 / 声明</th><th>源码值</th><th>说明</th></tr></thead><tbody>
@@ -2759,9 +3002,9 @@ public void onMapMatchInfoUpdated(String json) {
         <li><strong>未知项：</strong>例如出风口信号这次是 <code>1</code>、前雨刮开关是 <code>-1</code>、地图 <code>getMapViewState</code> 的 <code>16</code>，文档都明确标注为未确认，不应自行推断。</li>
         <li><strong>底层实现：</strong>原生信号库与原子服务的实现不在本次分析样本内；文档主要整理路由、参数顺序、返回键与已验证的枚举。</li>
       </ul>
-      <div class="custom-block warning">
-        <div class="block-title">实车验证</div>
-        <p>控车动作会改变真实车辆状态。上车验证前建议先用只读接口确认连接与数据，再逐条验证写动作。</p>
+      <div class="custom-block danger">
+        <div class="block-title">控车验证 · 行车安全</div>
+        <p>控车写动作会改变真实车辆状态，可能影响行车安全。上车验证前请先用只读接口确认连接与数据，再在<strong>车辆静止、环境安全</strong>的条件下逐条验证写动作；禁止行驶中或无人看管时测试。</p>
       </div>
     </section>
 
@@ -2797,6 +3040,42 @@ public void onMapMatchInfoUpdated(String json) {
       </details>
     </section>
 
+    <section id="disclaimer" class="doc-section">
+      <h2>免责声明</h2>
+      <p class="lead">在阅读文档、下载源码或集成 jidu-car-sdk 之前，请知悉下列条款。若您不同意，请勿使用本 SDK。</p>
+
+      <div class="custom-block danger">
+        <div class="block-title">非官方 · 与官方无关</div>
+        <p>本仓库、文档及发布的构件（含 AAR、JitPack 包等）均为<strong>第三方</strong>作品，由社区维护，<strong>并非</strong>极越、JIDU 或任何车机系统服务的官方 SDK、文档或技术支持渠道。文中出现的极越、JIDU、车机包名与服务名称仅用于描述与现有系统服务的对接方式，<strong>不构成商标授权、官方背书或合作声明</strong>。</p>
+      </div>
+
+      <h3 id="disclaimer-as-is">按现状提供 · 无担保</h3>
+      <p>本 SDK 与配套文档按「<strong>现状</strong>」（AS IS）提供，不提供任何明示或默示担保，包括但不限于：适销性、特定用途适用性、准确性、完整性、持续可用性、无错误或无侵权。</p>
+
+      <h3 id="disclaimer-liability">责任限制</h3>
+      <p>在法律允许的最大范围内，本 SDK 的作者、维护者与贡献者<strong>不对</strong>因下列原因引起的任何损失或责任负责（无论基于合同、侵权或其他法理，也无论是否已被告知可能发生）：</p>
+      <ul>
+        <li>安装、集成、调用或依赖本 SDK 或本文档；</li>
+        <li>车况查询、信号订阅、<strong>控车写操作</strong>、地图与导航相关调用；</li>
+        <li>与车机系统服务（如 <code>com.jidu.capservice</code>、<code>com.jidu.map</code>）交互失败、行为与文档不一致或随系统更新而变更；</li>
+        <li>车辆异常、财产损毁、人身伤害、数据丢失、隐私泄露、业务中断、监管或第三方索赔等。</li>
+      </ul>
+      <p><strong>使用本 SDK 即表示您同意自行承担上述全部后果；作者及贡献者不承担任何赔偿责任。</strong></p>
+
+      <h3 id="disclaimer-risks">使用者须自行承担的风险</h3>
+      <p>车机与实车环境存在固有风险，包括但不限于：</p>
+      <ul>
+        <li><strong>行车安全</strong>：控车、门窗、空调等写操作可能改变实车状态；务必在合法、安全场景下由具备资质的人员操作，禁止在行驶中或无人看管时进行危险测试。</li>
+        <li><strong>协议与实现偏差</strong>：接口行为主要依据有限实车样本、仓库内协议说明与公开信息整理，可能与车机系统实现、不同车型或 OTA 版本不一致，且可能随时失效。</li>
+        <li><strong>稳定性</strong>：Binder 同步调用可能阻塞或超时；服务未启动、权限不足或未绑定会导致调用失败。</li>
+        <li><strong>合规</strong>：您须自行确保应用符合适用法律、平台政策、车辆与网络安全要求；本 SDK 不提供合规保证。</li>
+        <li><strong>知识产权</strong>：除本仓库明确采用的许可证外，本 SDK 不授予任何第三方商标、专利或官方物料的使用权。</li>
+      </ul>
+
+      <h3 id="disclaimer-accept">接受方式</h3>
+      <p>下载、编译、引用依赖、在车机或任何设备上运行集成了本 SDK 的应用，或继续阅读本站文档，均视为您已<strong>阅读、理解并同意</strong>本免责声明。如对条款有疑问，请停止使用并寻求独立法律意见。</p>
+    </section>
+
     <section id="resources" class="doc-section">
       <h2>相关资源</h2>
       <div class="resource-grid">
@@ -2822,7 +3101,7 @@ public void onMapMatchInfoUpdated(String json) {
 
     <div class="page-footer">
       <a class="pager" id="prevPage" href="#overview"><span>上一篇</span><strong></strong></a>
-      <a class="pager next" id="nextPage" href="#architecture"><span>下一篇</span><strong></strong></a>
+      <a class="pager next" id="nextPage" href="#install"><span>下一篇</span><strong></strong></a>
     </div>
 
   </div>
@@ -2846,22 +3125,11 @@ public void onMapMatchInfoUpdated(String json) {
 
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-group a'));
   var pageText = {};
+  var searchIndex = [];
   var search = document.getElementById('navSearch');
-  search.addEventListener('input', function () {
-    var q = search.value.trim().toLowerCase();
-    navLinks.forEach(function (a) {
-      var id = a.getAttribute('href').slice(1);
-      var blob = pageText[id] || '';
-      var miss = q !== '' && a.textContent.toLowerCase().indexOf(q) === -1 && blob.indexOf(q) === -1;
-      a.classList.toggle('hidden', miss);
-    });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-      e.preventDefault();
-      search.focus();
-    }
-  });
+  var searchWrap = document.getElementById('searchWrap');
+  var searchResults = document.getElementById('searchResults');
+  var activeSearchHit = -1;
 
   var themeBtn = document.getElementById('themeBtn');
   function paintTheme(theme) {
@@ -2993,6 +3261,129 @@ public void onMapMatchInfoUpdated(String json) {
     pageText[page.dataset.page] = (page.textContent || '').toLowerCase();
   });
 
+  var searchSeen = {};
+  function addSearchItem(title, href, group, text) {
+    if (!title || !href || searchSeen[href]) return;
+    searchSeen[href] = true;
+    searchIndex.push({
+      title: title,
+      href: href,
+      group: group || '',
+      text: (text || '').toLowerCase()
+    });
+  }
+  navLinks.forEach(function (a) {
+    var id = a.getAttribute('href').slice(1);
+    var groupEl = a.closest('.nav-group');
+    var groupTitle = groupEl ? groupEl.querySelector('.nav-title').textContent : '';
+    addSearchItem(a.textContent.trim(), a.getAttribute('href'), groupTitle, (pageText[id] || '') + ' ' + a.textContent);
+  });
+  built.forEach(function (page) {
+    var pageId = page.dataset.page;
+    var navA = sidebar.querySelector('.nav-group a[href="#' + pageId + '"]');
+    var groupTitle = navA && navA.closest('.nav-group') ? navA.closest('.nav-group').querySelector('.nav-title').textContent : pageId;
+    page.querySelectorAll('h2[id], h3[id], h4[id], article.api-class[id]').forEach(function (el) {
+      if (el.id === pageId) return;
+      var title = el.tagName === 'ARTICLE' ? (el.getAttribute('data-api-class') || el.id.replace(/^api-/, '')) : el.textContent.trim();
+      addSearchItem(title, '#' + el.id, groupTitle, el.textContent);
+    });
+  });
+
+  function renderSearchHits(matches) {
+    searchResults.innerHTML = '';
+    activeSearchHit = -1;
+    if (!matches.length) {
+      searchResults.innerHTML = '<div class="search-empty">没有匹配的章节或 API</div>';
+      return;
+    }
+    matches.forEach(function (item, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-hit';
+      btn.setAttribute('role', 'option');
+      btn.dataset.href = item.href;
+      btn.innerHTML = '<strong></strong><span></span>';
+      btn.querySelector('strong').textContent = item.title;
+      btn.querySelector('span').textContent = item.group ? item.group + ' · ' + item.href : item.href;
+      btn.addEventListener('click', function () {
+        goToDocHash(item.href);
+      });
+      searchResults.appendChild(btn);
+    });
+  }
+  function setSearchPanelOpen(open) {
+    var on = !!open;
+    searchWrap.classList.toggle('is-open', on);
+    search.setAttribute('aria-expanded', on ? 'true' : 'false');
+    searchResults.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  function closeSearchPanel() {
+    setSearchPanelOpen(false);
+    activeSearchHit = -1;
+    Array.prototype.forEach.call(searchResults.querySelectorAll('.search-hit'), function (el) {
+      el.classList.remove('is-active');
+    });
+  }
+  function applySearch(q) {
+    var query = q.trim().toLowerCase();
+    if (query === '') {
+      closeSearchPanel();
+      return;
+    }
+    var matches = searchIndex.filter(function (item) {
+      return item.title.toLowerCase().indexOf(query) !== -1 || item.text.indexOf(query) !== -1;
+    });
+    matches.sort(function (a, b) {
+      var at = a.title.toLowerCase().indexOf(query) === 0 ? 0 : 1;
+      var bt = b.title.toLowerCase().indexOf(query) === 0 ? 0 : 1;
+      if (at !== bt) return at - bt;
+      return a.title.localeCompare(b.title, 'zh-CN');
+    });
+    renderSearchHits(matches.slice(0, 14));
+    setSearchPanelOpen(true);
+  }
+  search.addEventListener('input', function () {
+    applySearch(search.value);
+  });
+  search.addEventListener('focus', function () {
+    if (search.value.trim()) applySearch(search.value);
+  });
+  search.addEventListener('keydown', function (e) {
+    var hits = Array.prototype.slice.call(searchResults.querySelectorAll('.search-hit'));
+    if (e.key === 'Escape') {
+      search.value = '';
+      applySearch('');
+      search.blur();
+      return;
+    }
+    if (!hits.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeSearchHit = Math.min(activeSearchHit + 1, hits.length - 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeSearchHit = Math.max(activeSearchHit - 1, 0);
+    } else if (e.key === 'Enter' && hits.length) {
+      e.preventDefault();
+      (hits[activeSearchHit >= 0 ? activeSearchHit : 0]).click();
+      return;
+    } else {
+      return;
+    }
+    hits.forEach(function (h, i) { h.classList.toggle('is-active', i === activeSearchHit); });
+    if (hits[activeSearchHit]) hits[activeSearchHit].scrollIntoView({ block: 'nearest' });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      search.focus();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (searchWrap.contains(e.target)) return;
+    if (search.value.trim() === '') closeSearchPanel();
+  });
+
   var tocList = document.getElementById('tocList');
   var tocObserver = null;
   var prevPage = document.getElementById('prevPage');
@@ -3002,7 +3393,7 @@ public void onMapMatchInfoUpdated(String json) {
 
   function topHref(id) {
     if (id === 'api-reference' || id.indexOf('api-') === 0) return '#api-reference';
-    if (id === 'faq' || id === 'resources') return '#faq';
+    if (id === 'faq' || id === 'disclaimer' || id === 'resources') return '#faq';
     if (['binder', 'classes', 'boundaries', 'reliability', 'ai-context'].indexOf(id) !== -1) return '#binder';
     return '#overview';
   }
@@ -3048,11 +3439,33 @@ public void onMapMatchInfoUpdated(String json) {
     link.href = target.getAttribute('href');
     link.querySelector('strong').textContent = target.textContent;
   }
+  function scrollDocTarget(target) {
+    if (!target) return;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        target.scrollIntoView({ block: 'start', behavior: 'auto' });
+      });
+    });
+  }
+  function goToDocHash(href) {
+    var raw = (href || '').replace(/^#/, '');
+    if (!raw) return;
+    var id = decodeURIComponent(raw);
+    closeSearchPanel();
+    search.value = '';
+    setSearchPanelOpen(false);
+    var next = '#' + id;
+    if (location.hash === next) {
+      openHash();
+    } else {
+      location.hash = id;
+    }
+  }
   function show(id, scrollTarget) {
-    var el = document.getElementById(id);
-    var page = el && el.closest('.doc-page');
-    var pageId = page ? page.dataset.page : 'overview';
-    page = pages[pageId] || pages.overview;
+    scrollTarget = scrollTarget || document.getElementById(id);
+    if (!scrollTarget) return;
+    var page = scrollTarget.closest('.doc-page');
+    if (!page) page = pages[id] || pages.overview;
     if (!page) return;
     Object.keys(pages).forEach(function (key) {
       var on = key === page.dataset.page;
@@ -3084,15 +3497,20 @@ public void onMapMatchInfoUpdated(String json) {
     setPager(nextPage, navLinks[index + 1]);
     renderToc(page);
     closeMenu();
-    if (scrollTarget && scrollTarget !== page && page.contains(scrollTarget)) {
-      scrollTarget.scrollIntoView({ block: 'start' });
+    if (page.contains(scrollTarget)) {
+      scrollDocTarget(scrollTarget);
     } else {
       window.scrollTo(0, 0);
     }
   }
   function openHash() {
     var id = decodeURIComponent((location.hash || '#overview').replace(/^#/, '')) || 'overview';
-    show(id, document.getElementById(id));
+    var target = document.getElementById(id);
+    if (!target && pages[id]) {
+      show(id, pages[id].querySelector('[id="' + id + '"]') || pages[id].firstElementChild);
+      return;
+    }
+    show(id, target);
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]');

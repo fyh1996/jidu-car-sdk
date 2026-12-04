@@ -8,7 +8,7 @@
 
 ## 阅读顺序
 
-- 概览：index.html#overview
+- 概览（含 AI 友好说明）：index.html#overview-ai-docs
 - 安装（JitPack / AAR / 权限）：index.html#install
 - 快速上手（首次车况与导航）：index.html#quickstart
 - 车况与控车：index.html#cap
@@ -19,6 +19,7 @@
 - 可靠性机制（主线程检查 / 硬超时 / 连接状态机 / 错误分类 / 订阅一致性）：index.html#reliability
 - 声明了但服务端不调用的导航回调（含前向测速摄像头）：index.html#map-unused-callbacks
 - 常见问题：index.html#faq
+- 免责声明（第三方非官方、责任与风险）：index.html#disclaimer
 
 ## 关键约定
 

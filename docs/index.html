@@ -1,22 +1,622 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>jidu-car-sdk 使用文档</title>
-  <meta name="description" content="极越车机 jidu-car-sdk 在线文档入口；AI 索引见同级 llms.txt。">
-  <link rel="alternate" type="text/plain" href="llms.txt" title="AI 可读文档索引">
-  <link rel="alternate" type="application/json" href="site/api-index.json" title="机器可读 API 索引">
-  <meta http-equiv="refresh" content="0; url=site/index.html">
-  <link rel="canonical" href="https://fyh1996.github.io/jidu-car-sdk/site/index.html">
-  <script>
-    (function () {
-      var target = 'site/index.html' + (location.hash || '');
-      location.replace(target);
-    })();
-  </script>
+<script>
+(function () {
+  var stay = { hero: 1, stats: 1, status: 1, control: 1, map: 1, architecture: 1, main: 1 };
+  function forwardHash() {
+    var hash = location.hash;
+    if (!hash || hash.length < 2) return;
+    var id = hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) {}
+    if (stay[id]) return;
+    location.replace('site/index.html' + hash);
+  }
+  forwardHash();
+  window.addEventListener('hashchange', forwardHash);
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>jidu-car-sdk — 极越车机的车况、控车与地图</title>
+<meta name="description" content="极越车机 Android 客户端。通过 Binder 连接 CapService 与 MapService，把车况、控车和地图收成类型安全的 Java API。">
+<meta name="theme-color" content="#070708">
+<link rel="canonical" href="https://fyh1996.github.io/jidu-car-sdk/">
+<link rel="icon" href="site/favicon.ico" type="image/x-icon">
+<style>
+  :root {
+    --bg: #070708;
+    --text: #f4f1ea;
+    --soft: #c8c4ba;
+    --muted: #8e8a82;
+    --line: rgba(244, 241, 234, .14);
+    --violet: #824dfc;
+    --serif: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --nav: 64px;
+    --wrap: 1180px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; scroll-snap-type: y proximity; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 16px; line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 1px solid var(--text); outline-offset: 4px; }
+  ::selection { background: rgba(130, 77, 252, .55); color: #fff; }
+  .skip { position: absolute; left: 16px; top: -48px; z-index: 20; background: var(--text); color: #111; padding: 8px 12px; }
+  .skip:focus { top: 12px; }
+  .wrap { width: min(var(--wrap), calc(100% - 64px)); margin: 0 auto; }
+
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 10; height: var(--nav);
+    display: flex; align-items: center;
+  }
+  .nav.is-on { background: rgba(7, 7, 8, .82); backdrop-filter: blur(16px); }
+  .nav-inner { width: min(var(--wrap), calc(100% - 64px)); margin: 0 auto; display: flex; align-items: center; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.02em; }
+  .brand img { height: 18px; width: auto; filter: invert(1); }
+  .nav nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; color: var(--soft); }
+  .nav nav a:hover { color: var(--text); }
+  .ver { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+  .screen { min-height: 100vh; scroll-snap-align: start; scroll-snap-stop: always; }
+
+  .hero { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+  #road { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .hero::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 58%; z-index: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(7, 7, 8, .72) 42%, rgba(7, 7, 8, .92));
+  }
+  .hero-copy {
+    position: relative; z-index: 1; flex: 1;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    width: min(var(--wrap), calc(100% - 64px)); margin: 0 auto;
+    padding: calc(var(--nav) + 48px) 0 28px;
+  }
+  h1 {
+    margin: 0; max-width: 8em;
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(64px, 8.4vw, 120px);
+    line-height: .92; letter-spacing: -.04em;
+  }
+  .lead { margin: 28px 0 0; max-width: 34em; color: var(--soft); font-size: 17px; }
+  .actions { display: flex; align-items: center; gap: 22px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; height: 46px; padding: 0 18px; background: var(--text); color: #14120f; font-weight: 600; font-size: 14px; }
+  .btn:hover { background: #fff; }
+  .link { font-size: 14px; color: var(--soft); border-bottom: 1px solid rgba(244, 241, 234, .35); padding-bottom: 2px; }
+  .link:hover { color: var(--text); border-color: var(--text); }
+  .pkg { margin: 18px 0 0; color: var(--muted); font-size: 13px; }
+  .hint { position: relative; z-index: 1; height: 56px; display: flex; justify-content: center; }
+  .hint i {
+    width: 1px; height: 48px; background: linear-gradient(#f4f1ea, transparent);
+    transform-origin: top; animation: drop 1.8s ease-in-out infinite;
+  }
+  @keyframes drop {
+    0% { transform: scaleY(.15); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: scaleY(1); opacity: 0; }
+  }
+
+  .stats { position: relative; z-index: 1; border-top: 1px solid var(--line); background: rgba(7, 7, 8, .55); }
+  .stats ul {
+    list-style: none; margin: 0 auto; padding: 20px 0 22px;
+    width: min(var(--wrap), calc(100% - 64px));
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .stats b { display: block; font-weight: 560; font-size: clamp(28px, 3vw, 40px); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .stats span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+
+  .chapter {
+    display: flex; align-items: center;
+    padding: calc(var(--nav) + 28px) 0 40px;
+    position: relative; overflow: hidden;
+  }
+  .split {
+    width: min(var(--wrap), calc(100% - 64px)); margin: 0 auto;
+    display: grid; grid-template-columns: minmax(280px, .78fr) minmax(0, 1.15fr);
+    gap: 72px; align-items: center;
+  }
+  .idx { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: .14em; }
+  .chapter h2 {
+    margin: 12px 0 0; font-family: var(--serif); font-weight: 600;
+    font-size: clamp(56px, 6vw, 88px); letter-spacing: -.04em; line-height: 1;
+  }
+  .chapter .copy { margin: 22px 0 0; max-width: 28em; color: var(--soft); font-size: 17px; }
+  .note { margin: 18px 0 0; color: var(--text); }
+
+  .signals { list-style: none; margin: 0; padding: 8px 0; }
+  .signals li {
+    display: grid; grid-template-columns: 96px 1fr auto; gap: 18px; align-items: center;
+    padding: 26px 0; border-top: 1px solid var(--line);
+    font-size: 20px;
+  }
+  .signals li:last-child { border-bottom: 1px solid var(--line); }
+  .signals .k { color: var(--soft); }
+  .bar { height: 2px; background: rgba(244, 241, 234, .12); position: relative; overflow: hidden; }
+  .bar i {
+    position: absolute; inset: 0 auto 0 0; width: var(--w); background: #f4f1ea;
+    transform-origin: left; animation: meter 2.6s ease-in-out infinite alternate;
+  }
+  .signals li:nth-child(2) .bar i { animation-delay: .3s; }
+  .signals li:nth-child(3) .bar i { animation-delay: .6s; }
+  .signals li:nth-child(4) .bar i { animation-delay: .9s; }
+  @keyframes meter { from { transform: scaleX(.4); } to { transform: scaleX(1); } }
+  .signals b { font-weight: 560; font-variant-numeric: tabular-nums; font-size: 22px; min-width: 5.2em; text-align: right; }
+  .tag { margin: 0 0 10px; color: var(--muted); font-size: 12px; letter-spacing: .16em; }
+
+  .cmds { list-style: none; margin: 0; padding: 0; }
+  .cmds li {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 22px 0; border-top: 1px solid var(--line);
+    font-size: 32px; letter-spacing: -.03em; color: var(--muted);
+    transition: color .35s ease;
+  }
+  .cmds li:last-child { border-bottom: 1px solid var(--line); }
+  .cmds li.on { color: var(--text); }
+  .cmds b { font-size: 40px; font-weight: 560; font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: right; }
+  .cmds li.on b { color: #fff; text-shadow: 0 0 18px rgba(130, 77, 252, .85); }
+
+  .route-stage { position: relative; }
+  .km { margin: 0 0 8px; font-size: clamp(42px, 5vw, 64px); font-weight: 560; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .km span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; letter-spacing: .12em; }
+  .route-stage svg { width: 100%; height: min(42vh, 360px); display: block; overflow: visible; }
+  .route-base { fill: none; stroke: rgba(244, 241, 234, .16); stroke-width: 2; }
+  .route-draw {
+    fill: none; stroke: #f4f1ea; stroke-width: 2.2; stroke-linecap: round;
+    stroke-dasharray: 820; stroke-dashoffset: 820;
+    animation: draw 7s ease-in-out infinite;
+  }
+  @keyframes draw {
+    0% { stroke-dashoffset: 820; }
+    55% { stroke-dashoffset: 0; }
+    80% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -820; }
+  }
+
+  .arch {
+    display: flex; align-items: center;
+    padding: calc(var(--nav) + 36px) 0 48px;
+  }
+  .arch h2 {
+    margin: 0; font-family: var(--serif); font-weight: 600;
+    font-size: clamp(48px, 5.4vw, 76px); letter-spacing: -.04em; line-height: 1;
+  }
+  .sec-lead { margin: 16px 0 0; max-width: 36em; color: var(--soft); }
+  .flow {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: max-content minmax(120px, 1fr) max-content minmax(120px, 1fr) max-content;
+    grid-template-rows: auto auto auto;
+    column-gap: 18px; row-gap: 26px; align-items: center;
+  }
+  .app { grid-column: 1; grid-row: 1 / span 3; }
+  .head-sdk { grid-column: 3; grid-row: 1; }
+  .head-car { grid-column: 5; grid-row: 1; }
+  .cap-java { grid-column: 2; grid-row: 2; }
+  .cap-name { grid-column: 3; grid-row: 2; }
+  .cap-bind { grid-column: 4; grid-row: 2; }
+  .cap-svc { grid-column: 5; grid-row: 2; }
+  .map-java { grid-column: 2; grid-row: 3; }
+  .map-name { grid-column: 3; grid-row: 3; }
+  .map-bind { grid-column: 4; grid-row: 3; }
+  .map-svc { grid-column: 5; grid-row: 3; }
+  .who strong, .name { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .who small, .name small { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; font-weight: 400; }
+  .name.is-hot { color: #fff; text-shadow: 0 0 16px rgba(130, 77, 252, .7); }
+  .track { position: relative; height: 2px; background: rgba(244, 241, 234, .16); }
+  .track i {
+    position: absolute; left: 0; top: 0; height: 2px; width: calc(var(--t, 0) * 100%);
+    background: linear-gradient(90deg, transparent, #fff 40%, #c9b6ff);
+  }
+  .track i::after {
+    content: ""; position: absolute; right: 0; top: 50%;
+    width: 10px; height: 10px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 18px 6px rgba(130, 77, 252, .9);
+    transform: translate(50%, -50%);
+    opacity: var(--dot, 0);
+  }
+
+  .footer { border-top: 1px solid var(--line); padding: 36px 0 48px; }
+  .footer-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px 40px; align-items: start; }
+  .footer p { margin: 0; color: var(--soft); max-width: 62em; }
+  .footer a { border-bottom: 1px solid rgba(201, 182, 255, .45); }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 13px; }
+  .footer-links a { border: 0; color: var(--soft); }
+  .footer-links a:hover { color: var(--text); }
+  .legal { grid-column: 1 / -1; color: var(--muted) !important; font-size: 13px; }
+
+  @media (max-width: 860px) {
+    .wrap, .nav-inner, .hero-copy, .stats ul, .split { width: min(100% - 36px, var(--wrap)); }
+    .nav nav a.desk, .ver { display: none; }
+    h1 { font-size: clamp(48px, 14vw, 72px); }
+    .stats ul { grid-template-columns: 1fr 1fr; }
+    .split { grid-template-columns: 1fr; gap: 36px; }
+    .chapter h2 { font-size: 56px; }
+    .cmds li { font-size: 22px; }
+    .cmds b { font-size: 30px; }
+    .flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-top: 36px; }
+    .app, .head-sdk, .head-car, .cap-java, .cap-name, .cap-bind, .cap-svc, .map-java, .map-name, .map-bind, .map-svc { grid-column: auto; grid-row: auto; }
+    .map-java, .map-bind { display: none; }
+    .cap-java, .cap-bind { height: 28px; width: 1px; margin: 6px 0 6px 2px; background: rgba(244, 241, 234, .28); }
+    .cap-java i, .cap-bind i { display: none; }
+    .app { order: 1; } .cap-java { order: 2; } .head-sdk { order: 3; }
+    .cap-name { order: 4; } .map-name { order: 5; } .cap-bind { order: 6; }
+    .head-car { order: 7; } .cap-svc { order: 8; } .map-svc { order: 9; }
+    .who, .name { padding: 8px 0; }
+    .footer-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; scroll-snap-type: none; }
+    .hint i, .bar i, .route-draw { animation: none; }
+    .route-draw { stroke-dashoffset: 0; }
+    .track i::after { display: none; }
+  }
+</style>
 </head>
 <body>
-  <p>正在跳转到 <a href="site/index.html">在线文档</a>…</p>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#hero">
+      <img src="site/brand-logo.png" alt="">
+      <span>jidu-car-sdk</span>
+    </a>
+    <span class="ver">1.0.0</span>
+    <nav aria-label="页内">
+      <a class="desk" href="#status">车况</a>
+      <a class="desk" href="#control">控车</a>
+      <a class="desk" href="#map">地图</a>
+      <a class="desk" href="#architecture">架构</a>
+      <a href="site/index.html">文档</a>
+      <a href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="screen hero" id="hero">
+    <canvas id="road" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <h1>车况、控车<br>与地图</h1>
+      <p class="lead">jidu-car-sdk 是跑在极越车机上的 Android 客户端。它通过 Binder 连接 CapService 与 MapService，把车况、控车和地图收成类型安全的 Java API。</p>
+      <div class="actions">
+        <a class="btn" href="site/index.html">阅读文档</a>
+        <a class="link" href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="pkg">com.jidu.carsdk</p>
+    </div>
+    <div class="hint" aria-hidden="true"><i></i></div>
+    <section class="stats" id="stats" aria-label="规模与版本">
+      <ul>
+        <li><b>79</b><span>公开类型</span></li>
+        <li><b>30</b><span>minSdk</span></li>
+        <li><b>Apache-2.0</b><span>许可</span></li>
+        <li><b>1.0.0</b><span>版本</span></li>
+      </ul>
+    </section>
+  </section>
+
+  <section class="screen chapter" id="status">
+    <div class="split">
+      <div>
+        <p class="idx">01 / CAP</p>
+        <h2>车况</h2>
+        <p class="copy">批量读信号，或按语义查看电量、续航、门窗和灯光。CapConnection 连上之后，由 CapSession 读取。</p>
+      </div>
+      <div>
+        <p class="tag">示意</p>
+        <ul class="signals" aria-hidden="true">
+          <li><span class="k">电量</span><span class="bar" style="--w:78%"><i></i></span><b data-num="78" data-suffix="%">78%</b></li>
+          <li><span class="k">续航</span><span class="bar" style="--w:64%"><i></i></span><b data-num="412" data-suffix=" km">412 km</b></li>
+          <li><span class="k">左前门</span><span class="bar" style="--w:18%"><i></i></span><b>关闭</b></li>
+          <li><span class="k">近光灯</span><span class="bar" style="--w:86%"><i></i></span><b>开启</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen chapter" id="control">
+    <div class="split">
+      <div>
+        <p class="idx">02 / CAP</p>
+        <h2>控车</h2>
+        <p class="copy">车门、儿童锁、车窗、外部灯光和自动远光。布尔开关下发为「1」或「0」。</p>
+        <p class="note">写操作会改变实车。</p>
+      </div>
+      <div>
+        <p class="tag">下发 · 示意</p>
+        <ul class="cmds" id="cmds" aria-hidden="true">
+          <li class="on"><span>车门</span><b>1</b></li>
+          <li><span>儿童锁</span><b>0</b></li>
+          <li><span>车窗</span><b>1</b></li>
+          <li><span>外部灯光</span><b>0</b></li>
+          <li><span>自动远光</span><b>1</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen chapter" id="map">
+    <div class="split">
+      <div>
+        <p class="idx">03 / MAP</p>
+        <h2>地图</h2>
+        <p class="copy">定位、终点、途经点，以及导航中的剩余距离。入口是 MapConnection，服务在 com.jidu.map。</p>
+      </div>
+      <div class="route-stage" aria-hidden="true">
+        <p class="tag">示意行程</p>
+        <p class="km" id="km">12.4<span>km · 剩余</span></p>
+        <svg viewBox="0 0 640 220">
+          <path class="route-base" d="M8 168 C 120 168, 140 48, 250 56 S 390 190, 470 96 600 40 632 48"/>
+          <path class="route-draw" d="M8 168 C 120 168, 140 48, 250 56 S 390 190, 470 96 600 40 632 48"/>
+          <circle r="5" fill="#fff">
+            <animateMotion dur="7s" repeatCount="indefinite" path="M8 168 C 120 168, 140 48, 250 56 S 390 190, 470 96 600 40 632 48"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen arch" id="architecture">
+    <div class="wrap">
+      <h2>中间只有 Binder</h2>
+      <p class="sec-lead">你的 App 和 SDK 在同一进程。Cap 与地图分路绑定系统服务，数据不经云端中转。</p>
+      <div class="flow" aria-label="应用经 jidu-car-sdk，通过 Binder 连接 CapService 与 MapService">
+        <div class="who app">
+          <strong>你的 App</strong>
+          <small>与 SDK 同进程</small>
+        </div>
+        <div class="who head-sdk">
+          <strong>jidu-car-sdk</strong>
+          <small>com.jidu.carsdk</small>
+        </div>
+        <div class="who head-car">
+          <strong>极越车机</strong>
+          <small>系统服务</small>
+        </div>
+        <div class="track cap-java" data-lane="0"><i></i></div>
+        <div class="name cap-name">CapConnection<small>读信号 · 控车</small></div>
+        <div class="track cap-bind" data-lane="2"><i></i></div>
+        <div class="name cap-svc" id="chipCap">CapService<small>com.jidu.capservice</small></div>
+        <div class="track map-java" data-lane="1"><i></i></div>
+        <div class="name map-name">MapConnection<small>定位 · 导航</small></div>
+        <div class="track map-bind" data-lane="3"><i></i></div>
+        <div class="name map-svc" id="chipMap">MapService<small>com.jidu.map</small></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <a class="brand" href="#hero">
+      <img src="site/brand-logo.png" alt="">
+      <span>jidu-car-sdk</span>
+    </a>
+    <div>
+      <p>jidu-car-sdk 为社区维护的第三方开源库，与极越（JIDU）官方及其关联方无隶属、授权或合作关系。<a href="site/index.html#disclaimer">完整免责声明</a></p>
+      <div class="footer-links">
+        <a href="https://github.com/fyh1996/jidu-car-sdk/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>
+        <a href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener">源码仓库</a>
+        <a href="site/index.html">使用文档</a>
+      </div>
+    </div>
+    <p class="legal">极越名称与标识归上海集度汽车有限公司所有。本库是独立的车机接入客户端。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var canvas = document.getElementById('road');
+  var ctx = canvas.getContext('2d');
+  var nav = document.getElementById('nav');
+  var hero = document.getElementById('hero');
+  var tracks = Array.prototype.slice.call(document.querySelectorAll('.track'));
+  var chipCap = document.getElementById('chipCap');
+  var chipMap = document.getElementById('chipMap');
+  var w = 0;
+  var h = 0;
+  var streaks = [];
+  var trail = [];
+  var pointer = { x: 0.68, y: 0.42, tx: 0.68, ty: 0.42 };
+  var heroOn = true;
+  var raf = 0;
+  var speed = 1;
+
+  function resize() {
+    var rect = canvas.getBoundingClientRect();
+    w = Math.max(1, rect.width);
+    h = Math.max(1, rect.height);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = w < 700 ? 28 : 52;
+    streaks = [];
+    var i;
+    for (i = 0; i < n; i++) {
+      streaks.push({
+        x: Math.random() * w,
+        y: h * (0.08 + Math.random() * 0.84),
+        len: 70 + Math.random() * 280,
+        v: 1.4 + Math.random() * 4.2,
+        a: 0.18 + Math.random() * 0.55,
+        wide: Math.random() < 0.22,
+        violet: Math.random() < 0.22
+      });
+    }
+  }
+
+  function draw(now) {
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+    pointer.x += (pointer.tx - pointer.x) * 0.05;
+    pointer.y += (pointer.ty - pointer.y) * 0.05;
+    var gx = w * pointer.x;
+    var gy = h * pointer.y;
+    var glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(w, h) * 0.5);
+    glow.addColorStop(0, 'rgba(130,77,252,.34)');
+    glow.addColorStop(0.4, 'rgba(130,77,252,.08)');
+    glow.addColorStop(1, 'rgba(130,77,252,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    var i;
+    for (i = 0; i < streaks.length; i++) {
+      var s = streaks[i];
+      var grad = ctx.createLinearGradient(s.x - s.len, s.y, s.x, s.y);
+      var col = s.violet ? '168,130,255' : '244,241,234';
+      grad.addColorStop(0, 'rgba(' + col + ',0)');
+      grad.addColorStop(1, 'rgba(' + col + ',' + s.a + ')');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = s.wide ? 2.4 : 1.15;
+      ctx.beginPath();
+      ctx.moveTo(s.x - s.len, s.y);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+      if (!reduce) {
+        s.x += s.v * speed;
+        if (s.x - s.len > w + 30) {
+          s.x = -20;
+          s.y = h * (0.08 + Math.random() * 0.84);
+        }
+      }
+    }
+
+    if (!reduce) {
+      var p = ((now || 0) * 0.00015) % 1;
+      var hx = w * (0.08 + p * 0.9);
+      var hy = h * (0.62 + Math.sin(p * Math.PI * 2) * 0.1);
+      trail.push({ x: hx, y: hy });
+      if (trail.length > 56) trail.shift();
+      ctx.lineCap = 'round';
+      for (i = 1; i < trail.length; i++) {
+        var a = i / trail.length;
+        ctx.strokeStyle = 'rgba(244,241,234,' + (a * a) + ')';
+        ctx.lineWidth = 1 + a * 3;
+        ctx.beginPath();
+        ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
+        ctx.lineTo(trail[i].x, trail[i].y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#fff';
+      ctx.shadowColor = 'rgba(130,77,252,1)';
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function frame(now) {
+    if (heroOn) draw(now || 0);
+    if (!reduce) raf = requestAnimationFrame(frame);
+  }
+
+  resize();
+  draw(0);
+  if (!reduce) raf = requestAnimationFrame(frame);
+  window.addEventListener('resize', function () { resize(); if (reduce) draw(0); });
+  hero.addEventListener('pointermove', function (e) {
+    var r = hero.getBoundingClientRect();
+    pointer.tx = (e.clientX - r.left) / r.width;
+    pointer.ty = (e.clientY - r.top) / r.height;
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      heroOn = entries[0].isIntersecting;
+    }).observe(hero);
+  }
+
+  if (!reduce) {
+    var nums = document.querySelectorAll('[data-num]');
+    setInterval(function () {
+      Array.prototype.forEach.call(nums, function (el) {
+        var base = Number(el.getAttribute('data-num'));
+        var wobble = base > 100 ? Math.round((Math.random() - 0.5) * 6) : Math.round((Math.random() - 0.5) * 2);
+        var next = Math.max(0, base + wobble);
+        el.textContent = next + el.getAttribute('data-suffix');
+      });
+    }, 900);
+
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#cmds li'));
+    var cursor = 0;
+    setInterval(function () {
+      rows[cursor].classList.remove('on');
+      cursor = (cursor + 1) % rows.length;
+      var row = rows[cursor];
+      row.classList.add('on');
+      var bit = row.querySelector('b');
+      bit.textContent = bit.textContent === '1' ? '0' : '1';
+    }, 1100);
+
+    var km = document.getElementById('km');
+    var kmNum = km.childNodes[0];
+    var dist = 12.4;
+    setInterval(function () {
+      dist -= 0.1;
+      if (dist < 8.6) dist = 12.4;
+      kmNum.textContent = dist.toFixed(1);
+    }, 700);
+  }
+
+  function clamp(n) { return Math.max(0, Math.min(1, n)); }
+  function setLane(travel) {
+    var hops = [
+      clamp(travel / 0.55),
+      clamp((travel - 0.08) / 0.55),
+      clamp((travel - 0.42) / 0.5),
+      clamp((travel - 0.5) / 0.5)
+    ];
+    tracks.forEach(function (el) {
+      var t = hops[Number(el.getAttribute('data-lane'))];
+      el.style.setProperty('--t', t.toFixed(3));
+      el.style.setProperty('--dot', t > 0.04 && t < 0.98 ? '1' : '0');
+    });
+    chipCap.classList.toggle('is-hot', hops[2] > 0.9);
+    chipMap.classList.toggle('is-hot', hops[3] > 0.9);
+  }
+  if (reduce) {
+    tracks.forEach(function (el) { el.style.setProperty('--t', '1'); el.style.setProperty('--dot', '0'); });
+    chipCap.classList.add('is-hot');
+    chipMap.classList.add('is-hot');
+    document.querySelectorAll('animateMotion').forEach(function (node) { node.remove(); });
+  } else {
+    var archRaf = 0;
+    function arch(now) {
+      var cycle = 4200;
+      var p = (now % cycle) / cycle;
+      var travel = p < 0.72 ? p / 0.72 : 1;
+      setLane(travel);
+      archRaf = requestAnimationFrame(arch);
+    }
+    archRaf = requestAnimationFrame(arch);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        cancelAnimationFrame(archRaf);
+        raf = 0;
+      } else if (!raf) {
+        raf = requestAnimationFrame(frame);
+        archRaf = requestAnimationFrame(arch);
+      }
+    });
+  }
+
+  var lastY = 0;
+  window.addEventListener('scroll', function () {
+    nav.classList.toggle('is-on', window.scrollY > 8);
+    var dy = Math.abs(window.scrollY - lastY);
+    lastY = window.scrollY;
+    speed = 1 + Math.min(3.2, dy / 14);
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>
