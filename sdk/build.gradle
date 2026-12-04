@@ -5,7 +5,7 @@ plugins {
 
 def publishGroup = findProperty("PUBLISH_GROUP") ?: "io.github.fyh1996"
 def publishArtifact = findProperty("PUBLISH_ARTIFACT_ID") ?: "jidu-car-sdk"
-def publishVersion = findProperty("VERSION_NAME") ?: "1.0.0"
+def publishVersion = findProperty("VERSION_NAME") ?: "1.1.0"
 
 group = publishGroup
 version = publishVersion

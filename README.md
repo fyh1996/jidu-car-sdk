@@ -31,7 +31,7 @@ Groovy `settings.gradle` 则在 `repositories` 中增加 `maven { url 'https://j
 
 ```gradle
 dependencies {
-    implementation 'com.github.fyh1996:jidu-car-sdk:1.0.0'
+    implementation 'com.github.fyh1996:jidu-car-sdk:1.1.0'
 }
 ```
 
@@ -71,7 +71,7 @@ export JAVA_HOME=/path/to/jdk-17
 ## 发版（维护者）
 
 1. 更新 `gradle.properties` 中的 `VERSION_NAME`。
-2. 提交并打 tag（示例：`git tag 1.0.0 && git push origin 1.0.0`）。
+2. 提交并打 tag（示例：`git tag 1.1.0 && git push origin 1.1.0`）。
 3. GitHub Actions 会构建测试并附 `sdk-release.aar` 到 Release。
 4. 在 [jitpack.io](https://jitpack.io/#fyh1996/jidu-car-sdk) 查看该 tag 的构建状态（首次可点 *Get it* 触发）。
 

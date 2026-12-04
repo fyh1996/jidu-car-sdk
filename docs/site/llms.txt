@@ -4,7 +4,7 @@
 > 仓库：https://github.com/fyh1996/jidu-car-sdk
 > Pages 根索引（推荐抓取）：https://fyh1996.github.io/jidu-car-sdk/llms.txt
 > 在线 HTML（本目录相对路径 index.html）
-> 版本：1.0.0（main），更新于 2026-12-04。
+> 版本：1.1.0（main），更新于 2026-12-04。
 
 ## 阅读顺序
 

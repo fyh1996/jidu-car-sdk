@@ -626,7 +626,7 @@
     <a href="#faq">常见问题</a>
   </nav>
   <div class="nav-spacer"></div>
-  <span class="version-pill">1.0.0</span>
+  <span class="version-pill">1.1.0</span>
   <div class="search-wrap" id="searchWrap">
     <div class="search-box">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -875,7 +875,7 @@
         </div>
         <div>
           <dt>对应版本</dt>
-          <dd>库版本 <code>1.0.0</code>（<code>main</code>），文档更新于 <time datetime="2026-12-04">2026-12-04</time></dd>
+          <dd>库版本 <code>1.1.0</code>（<code>main</code>），文档更新于 <time datetime="2026-12-04">2026-12-04</time></dd>
         </div>
         <div>
           <dt>源码根目录</dt>
@@ -985,10 +985,10 @@
       <div class="code-block">
         <div class="code-head"><span class="lang">Gradle</span><span class="code-name">app/build.gradle</span><button class="copy-btn" type="button">复制</button></div>
         <pre><code>dependencies {
-    implementation 'com.github.fyh1996:jidu-car-sdk:1.0.0'
+    implementation 'com.github.fyh1996:jidu-car-sdk:1.1.0'
 }</code></pre>
       </div>
-      <p>将 <code>1.0.0</code> 换成 <a href="https://github.com/fyh1996/jidu-car-sdk/releases">Release</a> 或 Git tag 上的版本号。同步 Gradle 后，IDE 应能解析 <code>com.jidu.carsdk</code> 包下的类。</p>
+      <p>将 <code>1.1.0</code> 换成 <a href="https://github.com/fyh1996/jidu-car-sdk/releases">Release</a> 或 Git tag 上的版本号。同步 Gradle 后，IDE 应能解析 <code>com.jidu.carsdk</code> 包下的类。</p>
 
       <h3 id="integrate-alternatives">其他接入方式</h3>
       <div class="table-wrap">
@@ -998,7 +998,7 @@
             <tr>
               <td>Release AAR</td>
               <td>内网、离线</td>
-              <td>从 <a href="https://github.com/fyh1996/jidu-car-sdk/releases/tag/1.0.0">Release 附件</a> 下载 <code>sdk-release.aar</code>，放入 <code>app/libs/</code>，<code>implementation files('libs/sdk-release.aar')</code></td>
+              <td>从 <a href="https://github.com/fyh1996/jidu-car-sdk/releases/tag/1.1.0">Release 附件</a> 下载 <code>sdk-release.aar</code>，放入 <code>app/libs/</code>，<code>implementation files('libs/sdk-release.aar')</code></td>
             </tr>
             <tr>
               <td>源码子模块</td>
@@ -1038,7 +1038,7 @@ export JAVA_HOME=/path/to/jdk-17
     <!-- 快速上手 -->
     <section id="quickstart" class="doc-section">
       <h2>快速上手</h2>
-      <p class="lead">在已完成<a href="#install">安装</a>的 App 中，于<strong>极越车机</strong>上绑定系统服务并做第一次读车况、查导航。下列示例假设已添加 <code>implementation 'com.github.fyh1996:jidu-car-sdk:1.0.0'</code>（或等价的 AAR / 子模块依赖）。<code>bind()</code> 仅在车机存在对应系统服务时才能连上。</p>
+      <p class="lead">在已完成<a href="#install">安装</a>的 App 中，于<strong>极越车机</strong>上绑定系统服务并做第一次读车况、查导航。下列示例假设已添加 <code>implementation 'com.github.fyh1996:jidu-car-sdk:1.1.0'</code>（或等价的 AAR / 子模块依赖）。<code>bind()</code> 仅在车机存在对应系统服务时才能连上。</p>
 
       <h3 id="first-cap">第一次读取车况</h3>
       <p>所有同步读写都会等待车机返回，<strong>必须放在后台线程</strong>。回调通过 Handler 切回主线程。</p>

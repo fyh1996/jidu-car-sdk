@@ -5,8 +5,8 @@
 > 本文档（llms.txt，Pages 根）：https://fyh1996.github.io/jidu-car-sdk/llms.txt
 > 结构化 API（JSON）：https://fyh1996.github.io/jidu-car-sdk/site/api-index.json
 > 源码仓库：https://github.com/fyh1996/jidu-car-sdk
-> Gradle 依赖：com.github.fyh1996:jidu-car-sdk:1.0.0（JitPack）
-> 版本：1.0.0（main），更新于 2026-12-04。
+> Gradle 依赖：com.github.fyh1996:jidu-car-sdk:1.1.0（JitPack）
+> 版本：1.1.0（main），更新于 2026-12-04。
 
 ## 阅读顺序
 
