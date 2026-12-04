@@ -1,6 +1,6 @@
 # jidu-car-sdk
 
-极越车机上的车况、控车和地图导航客户端。协议以 `docs/车况与控车接入.md` 和 `docs/地图导航接入.md` 为准。这是一个 Android library，`minSdk` 30。
+极越车机上的车况、控车和地图导航客户端。协议以 `docs/protocol/车况与控车接入.md` 和 `docs/protocol/地图导航接入.md` 为准。这是一个 Android library，`minSdk` 30。
 
 - 源码：https://github.com/fyh1996/jidu-car-sdk
 - 文档：https://fyh1996.github.io/jidu-car-sdk/
@@ -8,6 +8,44 @@
 极越名称、标识和「创造汽车机器人新物种」归上海集度汽车有限公司所有。本仓库是独立的车机接入客户端。
 
 车况走 `com.jidu.capservice`，地图走 `com.jidu.map`。库的 `AndroidManifest` 已经声明 `CAP_SERVICE`、定位权限，以及这两个包的查询。
+
+## 依赖接入
+
+推荐通过 [JitPack](https://jitpack.io) 从 GitHub 拉取 release 构件（与前端 `npm install` 类似，Android 侧用 Gradle 坐标）。
+
+**1. 仓库**（Gradle 8+，`settings.gradle.kts` 示例）：
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
+}
+```
+
+Groovy `settings.gradle` 则在 `repositories` 中增加 `maven { url 'https://jitpack.io' }`。
+
+**2. 依赖**（`app/build.gradle`）：
+
+```gradle
+dependencies {
+    implementation 'com.github.fyh1996:jidu-car-sdk:1.0.0'
+}
+```
+
+版本号与 [GitHub Releases](https://github.com/fyh1996/jidu-car-sdk/releases) / 仓库 tag 一致（可带或不带 `v` 前缀，与 JitPack 上该 tag 保持一致即可）。发新版时在 `gradle.properties` 调整 `VERSION_NAME`，打 tag 并 push，JitPack 会按 tag 构建。
+
+**备选**
+
+| 方式 | 适用场景 |
+|------|----------|
+| [Release 附件 AAR](https://github.com/fyh1996/jidu-car-sdk/releases) | 内网、不便访问 JitPack |
+| `implementation files('libs/sdk-release.aar')` | 离线集成 |
+| `include ':sdk'` 引入本仓库子模块 | 需改 SDK 源码联调 |
+
+Maven 坐标（`maven-publish` 生成）：`io.github.fyh1996:jidu-car-sdk:<版本>`。后续若上架 Maven Central，group 已按 GitHub 命名空间预留；Java API 包名仍为 `com.jidu.carsdk`。
 
 ## 构建
 
@@ -23,6 +61,19 @@ sdk.dir=/path/to/android-sdk
 export JAVA_HOME=/path/to/jdk-17
 ./gradlew :sdk:assembleRelease
 ```
+
+本地验证发布构件：
+
+```shell
+./gradlew :sdk:publishToMavenLocal
+```
+
+## 发版（维护者）
+
+1. 更新 `gradle.properties` 中的 `VERSION_NAME`。
+2. 提交并打 tag（示例：`git tag 1.0.0 && git push origin 1.0.0`）。
+3. GitHub Actions 会构建测试并附 `sdk-release.aar` 到 Release。
+4. 在 [jitpack.io](https://jitpack.io/#fyh1996/jidu-car-sdk) 查看该 tag 的构建状态（首次可点 *Get it* 触发）。
 
 ## 车况和控车
 
