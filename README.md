@@ -82,6 +82,7 @@ export JAVA_HOME=/path/to/jdk-17
 - `session.readSignals(...)` 或 `session.readBulk()` 批量读信号。超过 15 个会分段再合并。
 - `session.status()` 按语义动作读电量、续航、门窗、灯光等。取值用返回对象的 `text()` / `number()`。
 - `session.control()` 写车门、儿童锁、车窗、外部灯光和自动远光。布尔开关下发 `"1"` / `"0"`。
+- `session.cameraPhoto()` 获取指定摄像头的一张照片，再下载返回的 JPEG。
 - `session.subscribe(signal, type, listener)` 登记变化。退出时 `unsubscribe`，再 `unbind`。
 
 读和写都会等到车机返回，不要在主线程调用。回调在主线程，里面不要做耗时工作。`ErrCode` 为 `"0"` 才算成功；批量读时某一路还要看 `ErrJson`。

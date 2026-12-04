@@ -259,6 +259,11 @@ public final class CapSession {
         return new VehicleControl(this);
     }
 
+    /** 获取指定摄像头的一张照片。 */
+    public CameraPhoto cameraPhoto() {
+        return new CameraPhoto(this);
+    }
+
     void close() {
         List<Sub> copy;
         synchronized (subs) {

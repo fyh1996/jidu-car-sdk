@@ -8,6 +8,8 @@ public final class JiduCallException extends RuntimeException {
     public static final int TIMEOUT = 2;
     /** 服务端确实返回了，但结果是空 bundle，无法判断业务码。 */
     public static final int EMPTY_RESULT = 3;
+    /** 摄像头拍照被拒绝，或返回的图片地址、类型、内容不可用。 */
+    public static final int CAMERA_PHOTO_FAILED = 4;
 
     private final int code;
 

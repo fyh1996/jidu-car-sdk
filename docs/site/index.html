@@ -803,7 +803,7 @@
           </tbody>
         </table>
       </div>
-      <p>公开 API 共 79 个类型，字段与方法清单见<a href="#api-reference">API 参考</a>或<a href="api-index.json">api-index.json</a>。</p>
+      <p>公开 API 共 82 个类型，字段与方法清单见<a href="#api-reference">API 参考</a>或<a href="api-index.json">api-index.json</a>。</p>
 
       <h3 id="runtime">运行环境</h3>
       <div class="custom-block warning">
@@ -855,7 +855,7 @@
 
       <h4 id="overview-ai-how-agent">给 AI / Agent 使用（推荐顺序）</h4>
       <ol class="steps">
-        <li><strong>入口索引：</strong>先抓取 <a href="llms.txt">llms.txt</a>（仓库同步副本亦在 <a href="https://fyh1996.github.io/jidu-car-sdk/llms.txt" target="_blank" rel="noopener">Pages 根路径</a>），获取阅读顺序、关键约定与 79 个类的链接列表。</li>
+        <li><strong>入口索引：</strong>先抓取 <a href="llms.txt">llms.txt</a>（仓库同步副本亦在 <a href="https://fyh1996.github.io/jidu-car-sdk/llms.txt" target="_blank" rel="noopener">Pages 根路径</a>），获取阅读顺序、关键约定与 82 个类的链接列表。</li>
         <li><strong>查符号：</strong>用 <a href="api-index.json">api-index.json</a> 按类名 / 方法名定位，再打开 JSON 中的 <code>anchor</code> 或文档 URL 对应段落（如 <code>index.html#api-VehicleControl</code>）。</li>
         <li><strong>守约束：</strong>生成或审查代码前阅读 <a href="#ai-glossary">术语表</a> 与 <a href="#ai-conventions">调用约定</a>（阻塞查询、主线程回调、<code>CapResponse</code> / 地图空串等）。</li>
         <li><strong>写操作：</strong>涉及 <code>VehicleControl</code> 时同时参考 <a href="#cap-control">控车 API</a> 红色提示与 <a href="#disclaimer">免责声明</a>；勿在提示词中省略安全门禁。</li>
@@ -1155,6 +1155,7 @@ map.bind();
             <tr><td>CapSession</td><td>一次连接上的读写会话</td><td>同步读写、分段批量读、订阅管理</td></tr>
             <tr><td>VehicleStatus</td><td>语义化读接口</td><td>通过 <code>session.status()</code> 获取</td></tr>
             <tr><td>VehicleControl</td><td>控车写接口</td><td>通过 <code>session.control()</code> 获取</td></tr>
+            <tr><td>CameraPhoto</td><td>获取摄像头拍照</td><td>通过 <code>session.cameraPhoto()</code> 获取。按镜头编号要一张 JPEG</td></tr>
             <tr><td>CapResponse</td><td>返回结果封装</td><td><code>success()</code>、<code>usable()</code>、<code>first()</code></td></tr>
             <tr><td>CapSignalListener</td><td>信号变化回调</td><td><code>onSignal(signal, value, response)</code>，主线程</td></tr>
             <tr><td>JiduCallException</td><td>RemoteException 包装</td><td>运行时异常，携带路由名</td></tr>
@@ -1282,6 +1283,32 @@ map.bind();
       <div class="custom-block danger">
         <div class="block-title">集成与自动化</div>
         <p>生产环境请为每一次写操作增加<strong>人工二次确认、权限校验、挡位/车速门禁与失败回滚</strong>；禁止在 CI、脚本或未经确认的车辆上批量自动控车。本库只按协议封装下发，<strong>不提供安全策略</strong>；一切行车安全责任由调用方自行承担。完整法律免责见<a href="#disclaimer">免责声明</a>。</p>
+      </div>
+
+      <h3 id="cap-camera-photo">获取摄像头拍照</h3>
+      <p><code>CameraPhoto</code> 按镜头编号向车机要一张照片。路由是 <code>carsettings / sensorCalibrate</code>：先读当前照片，再让车机按编号拍照，轮询到类型相符且内容变化后，下载返回的 JPEG，最后下发 <code>"0"</code> 结束。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>action</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>picture()</code></td><td>getSeCalPreCalibCameraCapturePic</td><td>当前照片的地址和类型。地址优先 <code>MWSeCalPreCalibCameraCapturePicUrl</code></td></tr>
+            <tr><td><code>request(code)</code></td><td>setSeCalPreCalibCameraToCapture</td><td>data 只有镜头编号</td></tr>
+            <tr><td><code>stop()</code></td><td>setSeCalPreCalibCameraToCapture</td><td>data 固定 <code>"0"</code></td></tr>
+            <tr><td><code>capture(lens)</code></td><td>上面三条配合</td><td>默认最多等 8 秒，返回 <code>CameraPicture</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>镜头编号：<code>1</code> 前广角，<code>2</code> 前中焦，<code>3</code> 后向，<code>4</code> 左侧前，<code>5</code> 右侧前，<code>6</code> 左侧后，<code>7</code> 右侧后，<code>9</code> 前鱼眼，<code>10</code> 后鱼眼，<code>11</code> 左鱼眼，<code>12</code> 右鱼眼。图片地址必须是不跳转的 <code>http://</code>。不要在主线程调用。</p>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">Java</span><span class="code-name">获取摄像头拍照</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>io.execute(new Runnable() {
+    @Override
+    public void run() {
+        CameraPicture picture = session.cameraPhoto()
+                .capture(CameraPhoto.Lens.WIDE_ANGLE);
+        Log.d("CarSDK", picture.reportedType + " " + picture.jpeg.length + " bytes");
+    }
+});</code></pre>
       </div>
 
       <h3 id="cap-subscribe">信号订阅</h3>
@@ -1617,7 +1644,7 @@ public void onMapMatchInfoUpdated(String json) {
         </div>
         <div class="card">
           <h4>com.jidu.carsdk.cap</h4>
-          <p><code>CapConnection</code>、<code>CapSession</code>、<code>CapClient</code>、<code>CapResponse</code>、<code>CapAsyncBinder</code>、<code>CapSignalListener</code>、<code>VehicleStatus</code>、<code>VehicleControl</code>、<code>SignalNames</code>、<code>SignalValues</code>。</p>
+          <p><code>CapConnection</code>、<code>CapSession</code>、<code>CapClient</code>、<code>CapResponse</code>、<code>CapAsyncBinder</code>、<code>CapSignalListener</code>、<code>VehicleStatus</code>、<code>VehicleControl</code>、<code>CameraPhoto</code>、<code>CameraPicture</code>、<code>SignalNames</code>、<code>SignalValues</code>。</p>
         </div>
         <div class="card">
           <h4>map · 客户端</h4>
@@ -1644,7 +1671,7 @@ public void onMapMatchInfoUpdated(String json) {
         <div class="block-title">阅读说明</div>
         <p>「方法」列中的签名与源码声明一致：带 <code>default</code> 的回调方法已有空实现，可按需覆写；无 <code>default</code> 的抽象方法须由业务代码实现。「字段」列给出类型与源码中的初始值。缺少 JavaDoc 的条目会标注「源码未附注释」，其含义以本章用法示例及协议文档为准。机器可读版本见 <a href="api-index.json">api-index.json</a>。</p>
       </div>
-      <div class="api-stats"><span><strong>79</strong> 个类 / 嵌套类</span><span><strong>447</strong> 个公开字段</span><span><strong>268</strong> 个公开方法</span></div>
+      <div class="api-stats"><span><strong>82</strong> 个类 / 嵌套类</span><span><strong>475</strong> 个公开字段</span><span><strong>280</strong> 个公开方法</span></div>
 
       <h3 id="api-com-jidu-carsdk">com.jidu.carsdk · 根包</h3>
       <article class="api-class" id="api-BinderCalls" data-api-class="BinderCalls">
@@ -1662,11 +1689,12 @@ public void onMapMatchInfoUpdated(String json) {
       <article class="api-class" id="api-JiduCallException" data-api-class="JiduCallException">
         <h4><code>JiduCallException</code> <span class="api-kind">class</span></h4>
         <p class="api-desc"><span class="api-muted">源码类注释未给出更多说明。</span></p>
-        <details class="api-group" open><summary>字段 <span class="api-count">3</span></summary>
+        <details class="api-group" open><summary>字段 <span class="api-count">4</span></summary>
           <div class="table-wrap"><table><thead><tr><th>字段</th><th>类型 / 声明</th><th>源码值</th><th>说明</th></tr></thead><tbody>
             <tr id="api-JiduCallException-field-BINDER-FAILURE"><td><a href="#api-JiduCallException-field-BINDER-FAILURE"><code>BINDER_FAILURE</code></a></td><td><code>public static final int BINDER_FAILURE</code></td><td><code>1</code></td><td>Binder 抛出 RemoteException，通常是服务断开或未安装。</td></tr>
             <tr id="api-JiduCallException-field-TIMEOUT"><td><a href="#api-JiduCallException-field-TIMEOUT"><code>TIMEOUT</code></a></td><td><code>public static final int TIMEOUT</code></td><td><code>2</code></td><td>客户端超时：车机在约定时间内未返回。</td></tr>
             <tr id="api-JiduCallException-field-EMPTY-RESULT"><td><a href="#api-JiduCallException-field-EMPTY-RESULT"><code>EMPTY_RESULT</code></a></td><td><code>public static final int EMPTY_RESULT</code></td><td><code>3</code></td><td>服务端确实返回了，但结果是空 bundle，无法判断业务码。</td></tr>
+            <tr id="api-JiduCallException-field-CAMERA-PHOTO-FAILED"><td><a href="#api-JiduCallException-field-CAMERA-PHOTO-FAILED"><code>CAMERA_PHOTO_FAILED</code></a></td><td><code>public static final int CAMERA_PHOTO_FAILED</code></td><td><code>4</code></td><td>摄像头拍照被拒绝，或返回的图片地址、类型、内容不可用。</td></tr>
           </tbody></table></div></details>
         <details class="api-group" open><summary>方法 <span class="api-count">3</span></summary>
           <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
@@ -1846,7 +1874,7 @@ public void onMapMatchInfoUpdated(String json) {
             <tr id="api-CapSession-field-TYPE-PROXY"><td><a href="#api-CapSession-field-TYPE-PROXY"><code>TYPE_PROXY</code></a></td><td><code>public static final int TYPE_PROXY</code></td><td><code>-1</code></td><td>小于 0：只走通用订阅。</td></tr>
             <tr id="api-CapSession-field-TYPE-NATIVE-OR-PROXY"><td><a href="#api-CapSession-field-TYPE-NATIVE-OR-PROXY"><code>TYPE_NATIVE_OR_PROXY</code></a></td><td><code>public static final int TYPE_NATIVE_OR_PROXY</code></td><td><code>0</code></td><td>0 到 99：原生支持时走原生，否则退回通用订阅。</td></tr>
           </tbody></table></div></details>
-        <details class="api-group" open><summary>方法 <span class="api-count">13</span></summary>
+        <details class="api-group" open><summary>方法 <span class="api-count">14</span></summary>
           <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
             <tr id="api-CapSession-method-call-1"><td><a href="#api-CapSession-method-call-1"><code>public CapResponse call(String domain, String subdomain, String action, String... data)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-call-2"><td><a href="#api-CapSession-method-call-2"><code>public CapResponse call(String domain, String subdomain, String action, List&lt;String&gt; data, List&lt;String&gt; interact, long timeoutMs)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
@@ -1861,11 +1889,80 @@ public void onMapMatchInfoUpdated(String json) {
             <tr id="api-CapSession-method-unsubscribe-1"><td><a href="#api-CapSession-method-unsubscribe-1"><code>public void unsubscribe(String signal, int type, CapSignalListener listener)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-status-1"><td><a href="#api-CapSession-method-status-1"><code>public VehicleStatus status()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-control-1"><td><a href="#api-CapSession-method-control-1"><code>public VehicleControl control()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
+            <tr id="api-CapSession-method-cameraPhoto-1"><td><a href="#api-CapSession-method-cameraPhoto-1"><code>public CameraPhoto cameraPhoto()</code></a></td><td>获取指定摄像头的一张照片。</td></tr>
           </tbody></table></div></details>
         <div class="custom-block danger">
           <div class="block-title"><code>control()</code> · 行车安全</div>
           <p>返回的 <code>VehicleControl</code> 用于<strong>写控车指令</strong>，不是只读查询。调用前请阅读<a href="#cap-control">控车 API</a>中的风险说明，并自行实现确认与门禁逻辑。</p>
         </div>
+      </article>
+      <article class="api-class" id="api-CameraPicture" data-api-class="CameraPicture">
+        <h4><code>CameraPicture</code> <span class="api-kind">class</span></h4>
+        <p class="api-desc">一次摄像头拍照取回的 JPEG。</p>
+        <details class="api-group" open><summary>字段 <span class="api-count">5</span></summary>
+          <div class="table-wrap"><table><thead><tr><th>字段</th><th>类型 / 声明</th><th>源码值</th><th>说明</th></tr></thead><tbody>
+            <tr id="api-CameraPicture-field-requestedCode"><td><a href="#api-CameraPicture-field-requestedCode"><code>requestedCode</code></a></td><td><code>public final String requestedCode</code></td><td></td><td>请求的镜头编号。</td></tr>
+            <tr id="api-CameraPicture-field-reportedType"><td><a href="#api-CameraPicture-field-reportedType"><code>reportedType</code></a></td><td><code>public final String reportedType</code></td><td></td><td>车机返回的图片类型。</td></tr>
+            <tr id="api-CameraPicture-field-url"><td><a href="#api-CameraPicture-field-url"><code>url</code></a></td><td><code>public final String url</code></td><td></td><td>下载这张 JPEG 的地址。</td></tr>
+            <tr id="api-CameraPicture-field-contentType"><td><a href="#api-CameraPicture-field-contentType"><code>contentType</code></a></td><td><code>public final String contentType</code></td><td></td><td>HTTP Content-Type，可能为空。</td></tr>
+            <tr id="api-CameraPicture-field-jpeg"><td><a href="#api-CameraPicture-field-jpeg"><code>jpeg</code></a></td><td><code>public final byte[] jpeg</code></td><td></td><td>图片正文。</td></tr>
+          </tbody></table></div></details>
+        <details class="api-group" open><summary>方法 <span class="api-count">1</span></summary>
+          <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
+            <tr id="api-CameraPicture-method-CameraPicture-1"><td><a href="#api-CameraPicture-method-CameraPicture-1"><code>public CameraPicture(String requestedCode, String reportedType, String url, String contentType, byte[] jpeg)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
+          </tbody></table></div></details>
+      </article>
+      <article class="api-class" id="api-CameraPhoto" data-api-class="CameraPhoto">
+        <h4><code>CameraPhoto</code> <span class="api-kind">class</span></h4>
+        <p class="api-desc">获取指定摄像头的一张照片。路由是 carsettings / sensorCalibrate。</p>
+        <details class="api-group" open><summary>字段 <span class="api-count">10</span></summary>
+          <div class="table-wrap"><table><thead><tr><th>字段</th><th>类型 / 声明</th><th>源码值</th><th>说明</th></tr></thead><tbody>
+            <tr id="api-CameraPhoto-field-DOMAIN"><td><a href="#api-CameraPhoto-field-DOMAIN"><code>DOMAIN</code></a></td><td><code>public static final String DOMAIN</code></td><td><code>"carsettings"</code></td><td></td></tr>
+            <tr id="api-CameraPhoto-field-SUBDOMAIN"><td><a href="#api-CameraPhoto-field-SUBDOMAIN"><code>SUBDOMAIN</code></a></td><td><code>public static final String SUBDOMAIN</code></td><td><code>"sensorCalibrate"</code></td><td></td></tr>
+            <tr id="api-CameraPhoto-field-GET-PICTURE"><td><a href="#api-CameraPhoto-field-GET-PICTURE"><code>GET_PICTURE</code></a></td><td><code>public static final String GET_PICTURE</code></td><td><code>"getSeCalPreCalibCameraCapturePic"</code></td><td>读取当前照片。</td></tr>
+            <tr id="api-CameraPhoto-field-SET-CAPTURE"><td><a href="#api-CameraPhoto-field-SET-CAPTURE"><code>SET_CAPTURE</code></a></td><td><code>public static final String SET_CAPTURE</code></td><td><code>"setSeCalPreCalibCameraToCapture"</code></td><td>按编号重拍或停止。</td></tr>
+            <tr id="api-CameraPhoto-field-STOP-CODE"><td><a href="#api-CameraPhoto-field-STOP-CODE"><code>STOP_CODE</code></a></td><td><code>public static final String STOP_CODE</code></td><td><code>"0"</code></td><td>停止抓拍的编号。</td></tr>
+            <tr id="api-CameraPhoto-field-KEY-URL"><td><a href="#api-CameraPhoto-field-KEY-URL"><code>KEY_URL</code></a></td><td><code>public static final String KEY_URL</code></td><td><code>"MWSeCalPreCalibCameraCapturePicUrl"</code></td><td>优先使用的图片地址。</td></tr>
+            <tr id="api-CameraPhoto-field-KEY-PICTURE"><td><a href="#api-CameraPhoto-field-KEY-PICTURE"><code>KEY_PICTURE</code></a></td><td><code>public static final String KEY_PICTURE</code></td><td><code>"MWSeCalPreCalibCameraCapturePic"</code></td><td>备用图片键。</td></tr>
+            <tr id="api-CameraPhoto-field-KEY-TYPE"><td><a href="#api-CameraPhoto-field-KEY-TYPE"><code>KEY_TYPE</code></a></td><td><code>public static final String KEY_TYPE</code></td><td><code>"MWSeCalPreCalibCameraCapturePicType"</code></td><td>图片对应的镜头编号。</td></tr>
+            <tr id="api-CameraPhoto-field-DEFAULT-WAIT-MS"><td><a href="#api-CameraPhoto-field-DEFAULT-WAIT-MS"><code>DEFAULT_WAIT_MS</code></a></td><td><code>public static final long DEFAULT_WAIT_MS</code></td><td><code>8000L</code></td><td>等新图的最长时间。</td></tr>
+            <tr id="api-CameraPhoto-field-MAX-IMAGE-BYTES"><td><a href="#api-CameraPhoto-field-MAX-IMAGE-BYTES"><code>MAX_IMAGE_BYTES</code></a></td><td><code>public static final int MAX_IMAGE_BYTES</code></td><td><code>8388608</code></td><td>单张图片上限，8 MiB。</td></tr>
+          </tbody></table></div></details>
+        <details class="api-group" open><summary>方法 <span class="api-count">9</span></summary>
+          <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
+            <tr id="api-CameraPhoto-method-CameraPhoto-1"><td><a href="#api-CameraPhoto-method-CameraPhoto-1"><code>public CameraPhoto(CapSession session)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
+            <tr id="api-CameraPhoto-method-picture-1"><td><a href="#api-CameraPhoto-method-picture-1"><code>public CapResponse picture()</code></a></td><td>当前照片的地址和类型。</td></tr>
+            <tr id="api-CameraPhoto-method-request-1"><td><a href="#api-CameraPhoto-method-request-1"><code>public CapResponse request(String code)</code></a></td><td>data 只有一个镜头编号。</td></tr>
+            <tr id="api-CameraPhoto-method-stop-1"><td><a href="#api-CameraPhoto-method-stop-1"><code>public CapResponse stop()</code></a></td><td>下发编号 0。</td></tr>
+            <tr id="api-CameraPhoto-method-capture-1"><td><a href="#api-CameraPhoto-method-capture-1"><code>public CameraPicture capture(Lens lens)</code></a></td><td>使用默认等待时间拍照。</td></tr>
+            <tr id="api-CameraPhoto-method-capture-2"><td><a href="#api-CameraPhoto-method-capture-2"><code>public CameraPicture capture(String code, long waitMs)</code></a></td><td>等到新图类型相符且内容变化后下载 JPEG。</td></tr>
+            <tr id="api-CameraPhoto-method-rejectUrl-1"><td><a href="#api-CameraPhoto-method-rejectUrl-1"><code>public static String rejectUrl(String raw)</code></a></td><td>地址不合规时返回原因，合规返回 null。</td></tr>
+            <tr id="api-CameraPhoto-method-urlOf-1"><td><a href="#api-CameraPhoto-method-urlOf-1"><code>public static String urlOf(CapResponse response)</code></a></td><td>优先 URL 键，没有再用图片键。</td></tr>
+            <tr id="api-CameraPhoto-method-typeOf-1"><td><a href="#api-CameraPhoto-method-typeOf-1"><code>public static String typeOf(CapResponse response)</code></a></td><td>把 9.0 收成 9。</td></tr>
+          </tbody></table></div></details>
+      </article>
+      <article class="api-class" id="api-CameraPhoto-Lens" data-api-class="CameraPhoto.Lens">
+        <h4><code>CameraPhoto.Lens</code> <span class="api-kind">enum</span></h4>
+        <p class="api-desc">可拍照的摄像头。编号 8、13、14 不在这张表里。</p>
+        <details class="api-group" open><summary>字段 <span class="api-count">12</span></summary>
+          <div class="table-wrap"><table><thead><tr><th>字段</th><th>类型 / 声明</th><th>源码值</th><th>说明</th></tr></thead><tbody>
+            <tr id="api-CameraPhoto-Lens-field-WIDE-ANGLE"><td><a href="#api-CameraPhoto-Lens-field-WIDE-ANGLE"><code>WIDE_ANGLE</code></a></td><td><code>public static final CameraPhoto.Lens WIDE_ANGLE</code></td><td><code>1</code></td><td>前广角</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-NARROW-ANGLE"><td><a href="#api-CameraPhoto-Lens-field-NARROW-ANGLE"><code>NARROW_ANGLE</code></a></td><td><code>public static final CameraPhoto.Lens NARROW_ANGLE</code></td><td><code>2</code></td><td>前中焦</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-REAR"><td><a href="#api-CameraPhoto-Lens-field-REAR"><code>REAR</code></a></td><td><code>public static final CameraPhoto.Lens REAR</code></td><td><code>3</code></td><td>后向</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-FSL"><td><a href="#api-CameraPhoto-Lens-field-FSL"><code>FSL</code></a></td><td><code>public static final CameraPhoto.Lens FSL</code></td><td><code>4</code></td><td>左侧前</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-FSR"><td><a href="#api-CameraPhoto-Lens-field-FSR"><code>FSR</code></a></td><td><code>public static final CameraPhoto.Lens FSR</code></td><td><code>5</code></td><td>右侧前</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-RSL"><td><a href="#api-CameraPhoto-Lens-field-RSL"><code>RSL</code></a></td><td><code>public static final CameraPhoto.Lens RSL</code></td><td><code>6</code></td><td>左侧后</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-RSR"><td><a href="#api-CameraPhoto-Lens-field-RSR"><code>RSR</code></a></td><td><code>public static final CameraPhoto.Lens RSR</code></td><td><code>7</code></td><td>右侧后</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-FRONT-AVM"><td><a href="#api-CameraPhoto-Lens-field-FRONT-AVM"><code>FRONT_AVM</code></a></td><td><code>public static final CameraPhoto.Lens FRONT_AVM</code></td><td><code>9</code></td><td>前鱼眼</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-REAR-AVM"><td><a href="#api-CameraPhoto-Lens-field-REAR-AVM"><code>REAR_AVM</code></a></td><td><code>public static final CameraPhoto.Lens REAR_AVM</code></td><td><code>10</code></td><td>后鱼眼</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-LEFT-AVM"><td><a href="#api-CameraPhoto-Lens-field-LEFT-AVM"><code>LEFT_AVM</code></a></td><td><code>public static final CameraPhoto.Lens LEFT_AVM</code></td><td><code>11</code></td><td>左鱼眼</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-RIGHT-AVM"><td><a href="#api-CameraPhoto-Lens-field-RIGHT-AVM"><code>RIGHT_AVM</code></a></td><td><code>public static final CameraPhoto.Lens RIGHT_AVM</code></td><td><code>12</code></td><td>右鱼眼</td></tr>
+            <tr id="api-CameraPhoto-Lens-field-code"><td><a href="#api-CameraPhoto-Lens-field-code"><code>code</code></a></td><td><code>public final String code</code></td><td></td><td>下发给车机的镜头编号。</td></tr>
+          </tbody></table></div></details>
+        <details class="api-group" open><summary>方法 <span class="api-count">1</span></summary>
+          <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
+            <tr id="api-CameraPhoto-Lens-method-fromCode-1"><td><a href="#api-CameraPhoto-Lens-method-fromCode-1"><code>public static Lens fromCode(String code)</code></a></td><td>未知编号返回 null。</td></tr>
+          </tbody></table></div></details>
       </article>
       <article class="api-class" id="api-CapSignalListener" data-api-class="CapSignalListener">
         <h4><code>CapSignalListener</code> <span class="api-kind">interface</span></h4>

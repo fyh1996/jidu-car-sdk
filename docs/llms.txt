@@ -14,6 +14,7 @@
 - 安装（JitPack / AAR / 权限）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#install
 - 快速上手（首次车况与导航）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#quickstart
 - 车况与控车：https://fyh1996.github.io/jidu-car-sdk/site/index.html#cap
+- 获取摄像头拍照：https://fyh1996.github.io/jidu-car-sdk/site/index.html#cap-camera-photo
 - 地图导航：https://fyh1996.github.io/jidu-car-sdk/site/index.html#map
 - Binder 事务号：https://fyh1996.github.io/jidu-car-sdk/site/index.html#binder
 - 完整 API 参考：https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-reference
@@ -35,7 +36,7 @@
 
 ## 机器可读 API 清单
 
-- https://fyh1996.github.io/jidu-car-sdk/site/api-index.json：全部 79 个类/嵌套类、447 个公开字段、268 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
+- https://fyh1996.github.io/jidu-car-sdk/site/api-index.json：全部 82 个类/嵌套类、475 个公开字段、280 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
 
 ## 协议原文（Markdown，仓库内）
 
@@ -53,7 +54,8 @@
 - `CapResponse` — 字段 5 / 方法 15 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CapResponse
 - `CapResponse.SignalError` — 字段 2 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CapResponse-SignalError
 - `CapResponse.SignalTime` — 字段 2 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CapResponse-SignalTime
-- `CapSession` — 字段 3 / 方法 13 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CapSession
+- `CapSession` — 字段 3 / 方法 14 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CapSession
+- `CameraPicture` — 字段 5 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CameraPicture
 - `CapSignalListener` — 字段 0 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CapSignalListener
 - `SignalNames` — 字段 67 / 方法 0 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-SignalNames
 - `SignalValues` — 字段 0 / 方法 0 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-SignalValues
@@ -85,7 +87,9 @@
 - `VehicleControl` — 字段 2 / 方法 12 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-VehicleControl
 - `VehicleStatus` — 字段 0 / 方法 39 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-VehicleStatus
 - `VehicleStatus.Read` — 字段 1 / 方法 3 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-VehicleStatus-Read
-- `JiduCallException` — 字段 3 / 方法 3 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-JiduCallException
+- `CameraPhoto` — 字段 10 / 方法 9 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CameraPhoto
+- `CameraPhoto.Lens` — 字段 12 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CameraPhoto-Lens
+- `JiduCallException` — 字段 4 / 方法 3 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-JiduCallException
 - `JiduTimeoutException` — 字段 1 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-JiduTimeoutException
 - `CityInfo` — 字段 4 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CityInfo
 - `DistrictInfo` — 字段 5 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-DistrictInfo

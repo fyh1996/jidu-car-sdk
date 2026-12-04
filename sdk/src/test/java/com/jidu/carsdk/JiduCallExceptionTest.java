@@ -17,5 +17,6 @@ public class JiduCallExceptionTest {
         assertEquals(1, JiduCallException.BINDER_FAILURE);
         assertEquals(2, JiduCallException.TIMEOUT);
         assertEquals(3, JiduCallException.EMPTY_RESULT);
+        assertEquals(4, JiduCallException.CAMERA_PHOTO_FAILED);
     }
 }

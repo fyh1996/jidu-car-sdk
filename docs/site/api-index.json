@@ -6,9 +6,9 @@
   "generated": "2026-12-04",
   "source_root": "sdk/src/main/java/com/jidu/carsdk",
   "counts": {
-    "classes": 79,
-    "fields": 447,
-    "methods": 268
+    "classes": 82,
+    "fields": 475,
+    "methods": 280
   },
   "classes": [
     {
@@ -610,6 +610,333 @@
           "signature": "public VehicleControl control()",
           "description": "",
           "anchor": "api-CapSession-method-control-1"
+        },
+        {
+          "name": "cameraPhoto",
+          "signature": "public CameraPhoto cameraPhoto()",
+          "description": "获取指定摄像头的一张照片。",
+          "anchor": "api-CapSession-method-cameraPhoto-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.cap",
+      "name": "CameraPicture",
+      "full_name": "CameraPicture",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-CameraPicture",
+      "description": "一次摄像头拍照取回的 JPEG。",
+      "fields": [
+        {
+          "name": "requestedCode",
+          "declaration": "public final String requestedCode",
+          "value": "",
+          "description": "请求的镜头编号。",
+          "anchor": "api-CameraPicture-field-requestedCode",
+          "values": []
+        },
+        {
+          "name": "reportedType",
+          "declaration": "public final String reportedType",
+          "value": "",
+          "description": "车机返回的图片类型。",
+          "anchor": "api-CameraPicture-field-reportedType",
+          "values": []
+        },
+        {
+          "name": "url",
+          "declaration": "public final String url",
+          "value": "",
+          "description": "下载这张 JPEG 的地址。",
+          "anchor": "api-CameraPicture-field-url",
+          "values": []
+        },
+        {
+          "name": "contentType",
+          "declaration": "public final String contentType",
+          "value": "",
+          "description": "HTTP Content-Type，可能为空。",
+          "anchor": "api-CameraPicture-field-contentType",
+          "values": []
+        },
+        {
+          "name": "jpeg",
+          "declaration": "public final byte[] jpeg",
+          "value": "",
+          "description": "图片正文。",
+          "anchor": "api-CameraPicture-field-jpeg",
+          "values": []
+        }
+      ],
+      "methods": [
+        {
+          "name": "CameraPicture",
+          "signature": "public CameraPicture(String requestedCode, String reportedType, String url, String contentType, byte[] jpeg)",
+          "description": "",
+          "anchor": "api-CameraPicture-method-CameraPicture-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.cap",
+      "name": "CameraPhoto",
+      "full_name": "CameraPhoto",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-CameraPhoto",
+      "description": "获取指定摄像头的一张照片。路由是 carsettings / sensorCalibrate。",
+      "fields": [
+        {
+          "name": "DOMAIN",
+          "declaration": "public static final String DOMAIN",
+          "value": "\"carsettings\"",
+          "description": "",
+          "anchor": "api-CameraPhoto-field-DOMAIN",
+          "values": []
+        },
+        {
+          "name": "SUBDOMAIN",
+          "declaration": "public static final String SUBDOMAIN",
+          "value": "\"sensorCalibrate\"",
+          "description": "",
+          "anchor": "api-CameraPhoto-field-SUBDOMAIN",
+          "values": []
+        },
+        {
+          "name": "GET_PICTURE",
+          "declaration": "public static final String GET_PICTURE",
+          "value": "\"getSeCalPreCalibCameraCapturePic\"",
+          "description": "读取当前照片。",
+          "anchor": "api-CameraPhoto-field-GET-PICTURE",
+          "values": []
+        },
+        {
+          "name": "SET_CAPTURE",
+          "declaration": "public static final String SET_CAPTURE",
+          "value": "\"setSeCalPreCalibCameraToCapture\"",
+          "description": "按编号重拍或停止。",
+          "anchor": "api-CameraPhoto-field-SET-CAPTURE",
+          "values": []
+        },
+        {
+          "name": "STOP_CODE",
+          "declaration": "public static final String STOP_CODE",
+          "value": "\"0\"",
+          "description": "停止抓拍的编号。",
+          "anchor": "api-CameraPhoto-field-STOP-CODE",
+          "values": []
+        },
+        {
+          "name": "KEY_URL",
+          "declaration": "public static final String KEY_URL",
+          "value": "\"MWSeCalPreCalibCameraCapturePicUrl\"",
+          "description": "优先使用的图片地址。",
+          "anchor": "api-CameraPhoto-field-KEY-URL",
+          "values": []
+        },
+        {
+          "name": "KEY_PICTURE",
+          "declaration": "public static final String KEY_PICTURE",
+          "value": "\"MWSeCalPreCalibCameraCapturePic\"",
+          "description": "备用图片键。",
+          "anchor": "api-CameraPhoto-field-KEY-PICTURE",
+          "values": []
+        },
+        {
+          "name": "KEY_TYPE",
+          "declaration": "public static final String KEY_TYPE",
+          "value": "\"MWSeCalPreCalibCameraCapturePicType\"",
+          "description": "图片对应的镜头编号。",
+          "anchor": "api-CameraPhoto-field-KEY-TYPE",
+          "values": []
+        },
+        {
+          "name": "DEFAULT_WAIT_MS",
+          "declaration": "public static final long DEFAULT_WAIT_MS",
+          "value": "8000L",
+          "description": "等新图的最长时间。",
+          "anchor": "api-CameraPhoto-field-DEFAULT-WAIT-MS",
+          "values": []
+        },
+        {
+          "name": "MAX_IMAGE_BYTES",
+          "declaration": "public static final int MAX_IMAGE_BYTES",
+          "value": "8388608",
+          "description": "单张图片上限，8 MiB。",
+          "anchor": "api-CameraPhoto-field-MAX-IMAGE-BYTES",
+          "values": []
+        }
+      ],
+      "methods": [
+        {
+          "name": "CameraPhoto",
+          "signature": "public CameraPhoto(CapSession session)",
+          "description": "",
+          "anchor": "api-CameraPhoto-method-CameraPhoto-1"
+        },
+        {
+          "name": "picture",
+          "signature": "public CapResponse picture()",
+          "description": "当前照片的地址和类型。",
+          "anchor": "api-CameraPhoto-method-picture-1"
+        },
+        {
+          "name": "request",
+          "signature": "public CapResponse request(String code)",
+          "description": "data 只有一个镜头编号。",
+          "anchor": "api-CameraPhoto-method-request-1"
+        },
+        {
+          "name": "stop",
+          "signature": "public CapResponse stop()",
+          "description": "下发编号 0。",
+          "anchor": "api-CameraPhoto-method-stop-1"
+        },
+        {
+          "name": "capture",
+          "signature": "public CameraPicture capture(Lens lens)",
+          "description": "使用默认等待时间拍照。",
+          "anchor": "api-CameraPhoto-method-capture-1"
+        },
+        {
+          "name": "capture",
+          "signature": "public CameraPicture capture(String code, long waitMs)",
+          "description": "等到新图类型相符且内容变化后下载 JPEG。",
+          "anchor": "api-CameraPhoto-method-capture-2"
+        },
+        {
+          "name": "rejectUrl",
+          "signature": "public static String rejectUrl(String raw)",
+          "description": "地址不合规时返回原因，合规返回 null。",
+          "anchor": "api-CameraPhoto-method-rejectUrl-1"
+        },
+        {
+          "name": "urlOf",
+          "signature": "public static String urlOf(CapResponse response)",
+          "description": "优先 URL 键，没有再用图片键。",
+          "anchor": "api-CameraPhoto-method-urlOf-1"
+        },
+        {
+          "name": "typeOf",
+          "signature": "public static String typeOf(CapResponse response)",
+          "description": "把 9.0 收成 9。",
+          "anchor": "api-CameraPhoto-method-typeOf-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.cap",
+      "name": "Lens",
+      "full_name": "CameraPhoto.Lens",
+      "kind": "enum",
+      "nested": true,
+      "anchor": "api-CameraPhoto-Lens",
+      "description": "可拍照的摄像头。编号 8、13、14 不在这张表里。",
+      "fields": [
+        {
+          "name": "WIDE_ANGLE",
+          "declaration": "public static final CameraPhoto.Lens WIDE_ANGLE",
+          "value": "1",
+          "description": "前广角",
+          "anchor": "api-CameraPhoto-Lens-field-WIDE-ANGLE",
+          "values": []
+        },
+        {
+          "name": "NARROW_ANGLE",
+          "declaration": "public static final CameraPhoto.Lens NARROW_ANGLE",
+          "value": "2",
+          "description": "前中焦",
+          "anchor": "api-CameraPhoto-Lens-field-NARROW-ANGLE",
+          "values": []
+        },
+        {
+          "name": "REAR",
+          "declaration": "public static final CameraPhoto.Lens REAR",
+          "value": "3",
+          "description": "后向",
+          "anchor": "api-CameraPhoto-Lens-field-REAR",
+          "values": []
+        },
+        {
+          "name": "FSL",
+          "declaration": "public static final CameraPhoto.Lens FSL",
+          "value": "4",
+          "description": "左侧前",
+          "anchor": "api-CameraPhoto-Lens-field-FSL",
+          "values": []
+        },
+        {
+          "name": "FSR",
+          "declaration": "public static final CameraPhoto.Lens FSR",
+          "value": "5",
+          "description": "右侧前",
+          "anchor": "api-CameraPhoto-Lens-field-FSR",
+          "values": []
+        },
+        {
+          "name": "RSL",
+          "declaration": "public static final CameraPhoto.Lens RSL",
+          "value": "6",
+          "description": "左侧后",
+          "anchor": "api-CameraPhoto-Lens-field-RSL",
+          "values": []
+        },
+        {
+          "name": "RSR",
+          "declaration": "public static final CameraPhoto.Lens RSR",
+          "value": "7",
+          "description": "右侧后",
+          "anchor": "api-CameraPhoto-Lens-field-RSR",
+          "values": []
+        },
+        {
+          "name": "FRONT_AVM",
+          "declaration": "public static final CameraPhoto.Lens FRONT_AVM",
+          "value": "9",
+          "description": "前鱼眼",
+          "anchor": "api-CameraPhoto-Lens-field-FRONT-AVM",
+          "values": []
+        },
+        {
+          "name": "REAR_AVM",
+          "declaration": "public static final CameraPhoto.Lens REAR_AVM",
+          "value": "10",
+          "description": "后鱼眼",
+          "anchor": "api-CameraPhoto-Lens-field-REAR-AVM",
+          "values": []
+        },
+        {
+          "name": "LEFT_AVM",
+          "declaration": "public static final CameraPhoto.Lens LEFT_AVM",
+          "value": "11",
+          "description": "左鱼眼",
+          "anchor": "api-CameraPhoto-Lens-field-LEFT-AVM",
+          "values": []
+        },
+        {
+          "name": "RIGHT_AVM",
+          "declaration": "public static final CameraPhoto.Lens RIGHT_AVM",
+          "value": "12",
+          "description": "右鱼眼",
+          "anchor": "api-CameraPhoto-Lens-field-RIGHT-AVM",
+          "values": []
+        },
+        {
+          "name": "code",
+          "declaration": "public final String code",
+          "value": "",
+          "description": "下发给车机的镜头编号。",
+          "anchor": "api-CameraPhoto-Lens-field-code",
+          "values": []
+        }
+      ],
+      "methods": [
+        {
+          "name": "fromCode",
+          "signature": "public static Lens fromCode(String code)",
+          "description": "未知编号返回 null。",
+          "anchor": "api-CameraPhoto-Lens-method-fromCode-1"
         }
       ]
     },
@@ -3354,6 +3681,14 @@
           "value": "3",
           "description": "服务端确实返回了，但结果是空 bundle，无法判断业务码。",
           "anchor": "api-JiduCallException-field-EMPTY-RESULT",
+          "values": []
+        },
+        {
+          "name": "CAMERA_PHOTO_FAILED",
+          "declaration": "public static final int CAMERA_PHOTO_FAILED",
+          "value": "4",
+          "description": "摄像头拍照被拒绝，或返回的图片地址、类型、内容不可用。",
+          "anchor": "api-JiduCallException-field-CAMERA-PHOTO-FAILED",
           "values": []
         }
       ],
