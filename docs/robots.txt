@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# 文档与机器可读索引（GitHub Pages 根路径）
+# llms.txt: https://fyh1996.github.io/jidu-car-sdk/llms.txt
+# API JSON: https://fyh1996.github.io/jidu-car-sdk/site/api-index.json

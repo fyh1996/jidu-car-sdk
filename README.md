@@ -3,7 +3,7 @@
 极越车机上的车况、控车和地图导航客户端。协议以 `docs/protocol/车况与控车接入.md` 和 `docs/protocol/地图导航接入.md` 为准。这是一个 Android library，`minSdk` 30。
 
 - 源码：https://github.com/fyh1996/jidu-car-sdk
-- 文档：https://fyh1996.github.io/jidu-car-sdk/
+- 文档：https://fyh1996.github.io/jidu-car-sdk/site/index.html · AI 索引：[llms.txt](https://fyh1996.github.io/jidu-car-sdk/llms.txt)
 
 极越名称、标识和「创造汽车机器人新物种」归上海集度汽车有限公司所有。本仓库是独立的车机接入客户端。
 
