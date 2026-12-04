@@ -20,18 +20,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r26d
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept SDK licenses
-        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
-
-      - name: Install compile SDK
-        run: sdkmanager "platforms;android-35"
+      - name: Configure Android SDK
+        run: |
+          echo "sdk.dir=${ANDROID_SDK_ROOT}" >> local.properties
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-35"
 
       - name: Build release AAR
         run: ./gradlew :sdk:assembleRelease :sdk:test --stacktrace
