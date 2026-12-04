@@ -31,7 +31,7 @@ Groovy `settings.gradle` 则在 `repositories` 中增加 `maven { url 'https://j
 
 ```gradle
 dependencies {
-    implementation 'com.github.fyh1996:jidu-car-sdk:1.1.0'
+    implementation 'com.github.fyh1996:jidu-car-sdk:2.0.0'
 }
 ```
 
@@ -71,7 +71,7 @@ export JAVA_HOME=/path/to/jdk-17
 ## 发版（维护者）
 
 1. 更新 `gradle.properties` 中的 `VERSION_NAME`。
-2. 提交并打 tag（示例：`git tag 1.1.0 && git push origin 1.1.0`）。
+2. 提交并打 tag（示例：`git tag 2.0.0 && git push github 2.0.0`）。
 3. GitHub Actions 会构建测试并附 `sdk-release.aar` 到 Release。
 4. 在 [jitpack.io](https://jitpack.io/#fyh1996/jidu-car-sdk) 查看该 tag 的构建状态（首次可点 *Get it* 触发）。
 
@@ -89,9 +89,40 @@ export JAVA_HOME=/path/to/jdk-17
 
 ## 地图导航
 
+地图 APK 导出三个无权限服务，都能在同一个进程里同时绑定。
+
+### MapService（`IMapBinder`）
+
 `MapConnection` 显式绑定 `com.jidu.map.voice.service.MapService`。连上之后先 `setClientId(包名)`，再 `setGuidanceListener`。剩余距离的展示文案用 `guidance()`，导航过程中的米和秒在监听器的 `onRemainInfoUpdated`。定位用 `lastPoint()`，终点用 `endPoint()`，途经点用 `wayPoints()`。
 
 查询返回空串时，解析方法给出 null，不要再当 JSON 解析。页面退出时 `unbind`，会话会反注册监听。
+
+### VoiceService（`IVoiceBinder`，127 个事务）
+
+`VoiceConnection` 绑定 `com.jidu.map.voice.service.VoiceService`。覆盖面比 `IMapBinder` 大得多：缩放、全屏、离线地图、收藏、历史、路线偏好、路况、播报、限行、途经点、剩余红绿灯、下一条路、限速、补能、回家/去公司、泊车状态。
+
+两个坑：监听器注册要求引擎就绪，未就绪时**静默失效**，要先查 `getEngineStatus()` 或监听引擎状态后重试；事务 39 `getCurrentSpeedLimit()` 服务端硬编码返回 0，真实限速读事务 76。
+
+### MapAPIService（八模块 / 109 个事务）
+
+`MapApiSession` 绑定 `com.jidu.map.mapservice.MapAPIService`。这是功能最完整的一条通道：强类型 Parcelable 参数、专用监听器、`MSResult` 结构化返回。`getAPIBinder(模块名)` 是二级网关，取到 8 个模块：
+
+| 模块 | 事务 | 用途 |
+|---|---:|---|
+| `IMapGuidanceService` | 47 | 导航状态、路况、转向、安全设施、行程总结 |
+| `IMapSearchService` | 17 | 联想词、区域、POI 详情、逆地理、周边、沿途搜索 |
+| `IMSMapView` | 13 | 视图状态、日志、收藏 |
+| `IMSEventManager` | 11 | 按事件类型订阅 |
+| `IMapLocationService` | 8 | 定位、区县、TCAM 定位 |
+| `IMSMapAPIProxy` | 9 | 网关、版本登记、命令通道 |
+| `IMSMapInitService` | 2 | 引擎初始化状态 |
+| `IMSNoaService` | 2 | NOA 消息 |
+
+**摄像头坐标只有这条路有**：`guidance().addGuideInfoListener(...)` 监听器事务 20 的 `MSForwardCameraInfo.position`（`MSGeoPoint`，四套坐标系），或主动查事务 25 `getRouteSafetyInfoList(int)`。`IMapBinder` 的 `IGuidanceListener` 事务 14 服务端是空实现，永远不派发。
+
+接入顺序上先调 `MapApiSession.registerVersion(包名)` 登记协议版本，再使用带 `MSToken` 的方法——服务端按调用方 pid 查登记版本决定 Token 读几个字段，不登记会回退到地图 APK 自己的版本，两端形状可能不一致。
+
+阻塞查询走 5 秒硬超时，不要放主线程；回调在主线程。写操作（`startGuidance` / `sendCommand`）会改变实车导航状态。
 
 ## 许可
 

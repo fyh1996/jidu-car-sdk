@@ -4,7 +4,7 @@
 > 仓库：https://github.com/fyh1996/jidu-car-sdk
 > Pages 根索引（推荐抓取）：https://fyh1996.github.io/jidu-car-sdk/llms.txt
 > 在线 HTML（本目录相对路径 index.html）
-> 版本：1.1.0（main），更新于 2026-12-04。
+> 版本：2.0.0（main），更新于 2026-12-05。
 
 ## 阅读顺序
 
@@ -19,6 +19,9 @@
 - AI 上下文 / 术语表 / 调用约定：index.html#ai-context / #ai-glossary / #ai-conventions
 - 可靠性机制（主线程检查 / 硬超时 / 连接状态机 / 错误分类 / 订阅一致性）：index.html#reliability
 - 声明了但服务端不调用的导航回调（含前向测速摄像头）：index.html#map-unused-callbacks
+- 语音服务 VoiceService（127 个事务）：index.html#map-voice
+- MapAPIService 八个模块（109 个事务）：index.html#map-api
+- 摄像头坐标与桌面限速来源：index.html#map-camera
 - 常见问题：index.html#faq
 - 免责声明（第三方非官方、责任与风险）：index.html#disclaimer
 
@@ -31,12 +34,17 @@
 - engineStatus：0 未就绪、1 无定位权限、2 就绪。
 - 查询阻塞，回调在主线程；订阅只推送变化值，退出需按相同参数反注册。
 - 控车写动作会改变真实车辆状态；未经确认不要在自动化中直接执行。
+- 地图 APK 导出三个服务：MapService（IMapBinder 36 个事务）、VoiceService（IVoiceBinder 127 个）、MapAPIService（八个模块 109 个）。
+- MapAPIService 用 getAPIBinder(模块名) 取二级 Binder，模块名由服务端硬编码；接上后先 saveVersion 登记版本再发带 MSToken 的调用。
+- 带坐标的摄像头只有 MapAPIService → IMapGuidanceService → addGuideInfoListener → 事务 20 一条路；导出层 IGuidanceListener 事务 14 服务端是空实现。
+- 桌面显示的限速与摄像头距离来自 bootes SOA NotifySafetyCameraInfo，只有距离、类型、限速，没有坐标。
 
 ## 机器可读 API 清单
 
-- api-index.json：全部 82 个类/嵌套类、475 个公开字段、280 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
+- api-index.json：全部 176 个类/嵌套类、1024 个公开字段、697 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
 
 ## 类索引
+
 
 - `BinderCalls` — 字段 1 / 方法 1 — index.html#api-BinderCalls
 - `CapAsyncBinder` — 字段 1 / 方法 3 — index.html#api-CapAsyncBinder
@@ -49,6 +57,8 @@
 - `CapResponse.SignalTime` — 字段 2 / 方法 1 — index.html#api-CapResponse-SignalTime
 - `CapSession` — 字段 3 / 方法 14 — index.html#api-CapSession
 - `CameraPicture` — 字段 5 / 方法 1 — index.html#api-CameraPicture
+- `CameraPhoto` — 字段 10 / 方法 9 — index.html#api-CameraPhoto
+- `CameraPhoto.Lens` — 字段 12 / 方法 1 — index.html#api-CameraPhoto-Lens
 - `CapSignalListener` — 字段 0 / 方法 1 — index.html#api-CapSignalListener
 - `SignalNames` — 字段 67 / 方法 0 — index.html#api-SignalNames
 - `SignalValues` — 字段 0 / 方法 0 — index.html#api-SignalValues
@@ -80,46 +90,138 @@
 - `VehicleControl` — 字段 2 / 方法 12 — index.html#api-VehicleControl
 - `VehicleStatus` — 字段 0 / 方法 39 — index.html#api-VehicleStatus
 - `VehicleStatus.Read` — 字段 1 / 方法 3 — index.html#api-VehicleStatus-Read
-- `CameraPhoto` — 字段 10 / 方法 9 — index.html#api-CameraPhoto
-- `CameraPhoto.Lens` — 字段 12 / 方法 1 — index.html#api-CameraPhoto-Lens
 - `JiduCallException` — 字段 4 / 方法 3 — index.html#api-JiduCallException
 - `JiduTimeoutException` — 字段 1 / 方法 1 — index.html#api-JiduTimeoutException
+- `SdkChecks` — 字段 0 / 方法 1 — index.html#api-SdkChecks
+- `ServiceBinding` — 字段 0 / 方法 7 — index.html#api-ServiceBinding
+- `CameraBinder` — 字段 4 / 方法 3 — index.html#api-CameraBinder
+- `CameraBinder.Callback` — 字段 0 / 方法 3 — index.html#api-CameraBinder-Callback
+- `CameraSession` — 字段 0 / 方法 3 — index.html#api-CameraSession
 - `CityInfo` — 字段 4 / 方法 1 — index.html#api-CityInfo
+- `CruiseRoadCondition` — 字段 4 / 方法 1 — index.html#api-CruiseRoadCondition
 - `DistrictInfo` — 字段 5 / 方法 1 — index.html#api-DistrictInfo
+- `ElementRemainInfo` — 字段 4 / 方法 1 — index.html#api-ElementRemainInfo
 - `EngineStatusBinder` — 字段 1 / 方法 3 — index.html#api-EngineStatusBinder
 - `EngineStatusBinder.Callback` — 字段 0 / 方法 1 — index.html#api-EngineStatusBinder-Callback
+- `EventManagerClient` — 字段 12 / 方法 12 — index.html#api-EventManagerClient
 - `ExportBody` — 字段 3 / 方法 8 — index.html#api-ExportBody
+- `ForwardCamera` — 字段 9 / 方法 1 — index.html#api-ForwardCamera
 - `GuidanceBinder` — 字段 4 / 方法 3 — index.html#api-GuidanceBinder
 - `GuidanceBinder.Callback` — 字段 0 / 方法 15 — index.html#api-GuidanceBinder-Callback
+- `GuidanceParams` — 字段 3 / 方法 2 — index.html#api-GuidanceParams
+- `GuidanceParams.RoutePoint` — 字段 10 / 方法 2 — index.html#api-GuidanceParams-RoutePoint
+- `GuidanceServiceClient` — 字段 49 / 方法 48 — index.html#api-GuidanceServiceClient
 - `GuidanceTbt` — 字段 6 / 方法 1 — index.html#api-GuidanceTbt
+- `ICallbackBinder` — 字段 1 / 方法 3 — index.html#api-ICallbackBinder
+- `ICallbackBinder.Callback` — 字段 0 / 方法 2 — index.html#api-ICallbackBinder-Callback
+- `IntervalCamera` — 字段 9 / 方法 1 — index.html#api-IntervalCamera
+- `LocationClient` — 字段 9 / 方法 9 — index.html#api-LocationClient
+- `MapAbility` — 字段 23 / 方法 0 — index.html#api-MapAbility
 - `MapAbilityBinder` — 字段 1 / 方法 3 — index.html#api-MapAbilityBinder
-- `MapAbilityBinder.Callback` — 字段 0 / 方法 3 — index.html#api-MapAbilityBinder-Callback
-- `MapClient` — 字段 41 / 方法 32 — index.html#api-MapClient
+- `MapAbilityBinder.Callback` — 字段 0 / 方法 17 — index.html#api-MapAbilityBinder-Callback
+- `MapApiClient` — 字段 19 / 方法 10 — index.html#api-MapApiClient
+- `MapApiConnection` — 字段 3 / 方法 2 — index.html#api-MapApiConnection
+- `MapApiConnection.Callback` — 字段 0 / 方法 2 — index.html#api-MapApiConnection-Callback
+- `MapApiListenerBinder` — 字段 0 / 方法 3 — index.html#api-MapApiListenerBinder
+- `MapApiListeners` — 字段 28 / 方法 0 — index.html#api-MapApiListeners
+- `MapApiListeners.Raw` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Raw
+- `MapApiListeners.Raw.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Raw-Callback
+- `MapApiListeners.EngineInit` — 字段 6 / 方法 1 — index.html#api-MapApiListeners-EngineInit
+- `MapApiListeners.EngineInit.Callback` — 字段 0 / 方法 7 — index.html#api-MapApiListeners-EngineInit-Callback
+- `MapApiListeners.Location` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Location
+- `MapApiListeners.Location.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Location-Callback
+- `MapApiListeners.CruiseInfo` — 字段 3 / 方法 1 — index.html#api-MapApiListeners-CruiseInfo
+- `MapApiListeners.CruiseInfo.Callback` — 字段 0 / 方法 3 — index.html#api-MapApiListeners-CruiseInfo-Callback
+- `MapApiListeners.GuideOperation` — 字段 8 / 方法 1 — index.html#api-MapApiListeners-GuideOperation
+- `MapApiListeners.GuideOperation.Callback` — 字段 0 / 方法 8 — index.html#api-MapApiListeners-GuideOperation-Callback
+- `MapApiListeners.RoutePlanResult` — 字段 7 / 方法 1 — index.html#api-MapApiListeners-RoutePlanResult
+- `MapApiListeners.RoutePlanResult.Callback` — 字段 0 / 方法 7 — index.html#api-MapApiListeners-RoutePlanResult-Callback
+- `MapApiListeners.TripSummary` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-TripSummary
+- `MapApiListeners.TripSummary.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-TripSummary-Callback
+- `MapApiListeners.HdToSdConvert` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-HdToSdConvert
+- `MapApiListeners.HdToSdConvert.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-HdToSdConvert-Callback
+- `MapApiListeners.LinkInfo` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-LinkInfo
+- `MapApiListeners.LinkInfo.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-LinkInfo-Callback
+- `MapApiListeners.GsNumber` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-GsNumber
+- `MapApiListeners.GsNumber.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-GsNumber-Callback
+- `MapApiListeners.RcPrediction` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-RcPrediction
+- `MapApiListeners.RcPrediction.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-RcPrediction-Callback
+- `MapApiListeners.MapView` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-MapView
+- `MapApiListeners.MapView.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-MapView-Callback
+- `MapApiListeners.MapLog` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-MapLog
+- `MapApiListeners.MapLog.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-MapLog-Callback
+- `MapApiListeners.Favorite` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Favorite
+- `MapApiListeners.Favorite.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Favorite-Callback
+- `MapApiListeners.VmData` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-VmData
+- `MapApiListeners.VmData.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-VmData-Callback
+- `MapApiListeners.Show` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Show
+- `MapApiListeners.Show.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Show-Callback
+- `MapApiListeners.SceneInfoChanged` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-SceneInfoChanged
+- `MapApiListeners.SceneInfoChanged.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-SceneInfoChanged-Callback
+- `MapApiListeners.AnpInfo` — 字段 3 / 方法 1 — index.html#api-MapApiListeners-AnpInfo
+- `MapApiListeners.AnpInfo.Callback` — 字段 0 / 方法 3 — index.html#api-MapApiListeners-AnpInfo-Callback
+- `MapApiListeners.EtaForBattery` — 字段 3 / 方法 1 — index.html#api-MapApiListeners-EtaForBattery
+- `MapApiListeners.EtaForBattery.Callback` — 字段 0 / 方法 3 — index.html#api-MapApiListeners-EtaForBattery-Callback
+- `MapApiListeners.Command` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Command
+- `MapApiListeners.Command.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-Command-Callback
+- `MapApiListeners.SearchResult` — 字段 6 / 方法 1 — index.html#api-MapApiListeners-SearchResult
+- `MapApiListeners.SearchResult.Callback` — 字段 0 / 方法 1 — index.html#api-MapApiListeners-SearchResult-Callback
+- `MapApiResult` — 字段 8 / 方法 2 — index.html#api-MapApiResult
+- `MapApiSession` — 字段 0 / 方法 14 — index.html#api-MapApiSession
+- `MapApiSession.Callback` — 字段 0 / 方法 2 — index.html#api-MapApiSession-Callback
+- `MapApiToken` — 字段 9 / 方法 3 — index.html#api-MapApiToken
+- `MapAutoLocation` — 字段 11 / 方法 1 — index.html#api-MapAutoLocation
+- `MapClient` — 字段 46 / 方法 36 — index.html#api-MapClient
 - `MapConnection` — 字段 3 / 方法 2 — index.html#api-MapConnection
 - `MapConnection.Callback` — 字段 0 / 方法 2 — index.html#api-MapConnection-Callback
+- `MapInitClient` — 字段 3 / 方法 3 — index.html#api-MapInitClient
 - `MapJson` — 字段 0 / 方法 16 — index.html#api-MapJson
 - `MapMatch` — 字段 36 / 方法 1 — index.html#api-MapMatch
 - `MapMatch.TunnelAhead` — 字段 3 / 方法 0 — index.html#api-MapMatch-TunnelAhead
 - `MapMatch.TunnelState` — 字段 4 / 方法 0 — index.html#api-MapMatch-TunnelState
-- `MapSession` — 字段 0 / 方法 28 — index.html#api-MapSession
+- `MapServiceError` — 字段 2 / 方法 2 — index.html#api-MapServiceError
+- `MapSession` — 字段 0 / 方法 32 — index.html#api-MapSession
 - `MapStatusBinder` — 字段 1 / 方法 3 — index.html#api-MapStatusBinder
-- `MapStatusBinder.Callback` — 字段 0 / 方法 3 — index.html#api-MapStatusBinder-Callback
+- `MapStatusBinder.Callback` — 字段 0 / 方法 5 — index.html#api-MapStatusBinder-Callback
 - `MapVersion` — 字段 13 / 方法 5 — index.html#api-MapVersion
+- `MapViewClient` — 字段 14 / 方法 14 — index.html#api-MapViewClient
 - `McGeoPoint` — 字段 9 / 方法 2 — index.html#api-McGeoPoint
 - `McPoint` — 字段 7 / 方法 3 — index.html#api-McPoint
 - `McRoutePoint` — 字段 18 / 方法 4 — index.html#api-McRoutePoint
+- `NaviAbility` — 字段 17 / 方法 0 — index.html#api-NaviAbility
+- `NoaClient` — 字段 3 / 方法 3 — index.html#api-NoaClient
+- `OperationalBusiness` — 字段 9 / 方法 0 — index.html#api-OperationalBusiness
 - `PositionBinder` — 字段 1 / 方法 3 — index.html#api-PositionBinder
 - `PositionBinder.Callback` — 字段 0 / 方法 1 — index.html#api-PositionBinder-Callback
 - `RemainInfo` — 字段 8 / 方法 1 — index.html#api-RemainInfo
 - `RemainInfo.Way` — 字段 3 / 方法 0 — index.html#api-RemainInfo-Way
 - `RemainText` — 字段 3 / 方法 1 — index.html#api-RemainText
 - `RoadCondition` — 字段 3 / 方法 1 — index.html#api-RoadCondition
+- `RoadConditionItem` — 字段 3 / 方法 1 — index.html#api-RoadConditionItem
+- `RoadEventInfo` — 字段 16 / 方法 1 — index.html#api-RoadEventInfo
+- `RouteAbility` — 字段 5 / 方法 0 — index.html#api-RouteAbility
 - `RouteResult` — 字段 5 / 方法 1 — index.html#api-RouteResult
+- `RouteSafetyInfo` — 字段 4 / 方法 1 — index.html#api-RouteSafetyInfo
+- `RouteSpeedInfo` — 字段 4 / 方法 1 — index.html#api-RouteSpeedInfo
 - `RouteStatusBinder` — 字段 1 / 方法 3 — index.html#api-RouteStatusBinder
-- `RouteStatusBinder.Callback` — 字段 0 / 方法 2 — index.html#api-RouteStatusBinder-Callback
+- `RouteStatusBinder.Callback` — 字段 0 / 方法 7 — index.html#api-RouteStatusBinder-Callback
+- `SearchClient` — 字段 18 / 方法 18 — index.html#api-SearchClient
+- `SearchParams` — 字段 1 / 方法 0 — index.html#api-SearchParams
+- `SearchParams.Sug` — 字段 6 / 方法 0 — index.html#api-SearchParams-Sug
+- `SearchParams.Area` — 字段 11 / 方法 0 — index.html#api-SearchParams-Area
+- `SearchParams.Nearby` — 字段 7 / 方法 0 — index.html#api-SearchParams-Nearby
+- `SearchParams.PoiDetail` — 字段 3 / 方法 0 — index.html#api-SearchParams-PoiDetail
+- `SearchParams.ReverseGeo` — 字段 2 / 方法 0 — index.html#api-SearchParams-ReverseGeo
+- `SearchParams.AlongRoute` — 字段 9 / 方法 0 — index.html#api-SearchParams-AlongRoute
+- `SearchResultObserverBinder` — 字段 1 / 方法 3 — index.html#api-SearchResultObserverBinder
+- `SearchResultObserverBinder.Callback` — 字段 0 / 方法 2 — index.html#api-SearchResultObserverBinder-Callback
 - `SendRoute` — 字段 3 / 方法 1 — index.html#api-SendRoute
-- `SdkChecks` — 字段 0 / 方法 1 — index.html#api-SdkChecks
-- `ServiceBinding` — 字段 0 / 方法 7 — index.html#api-ServiceBinding
+- `TripSummaryInfo` — 字段 9 / 方法 1 — index.html#api-TripSummaryInfo
+- `TurnInfo` — 字段 12 / 方法 1 — index.html#api-TurnInfo
+- `VoiceClient` — 字段 131 / 方法 128 — index.html#api-VoiceClient
+- `VoiceConnection` — 字段 3 / 方法 2 — index.html#api-VoiceConnection
+- `VoiceConnection.Callback` — 字段 0 / 方法 2 — index.html#api-VoiceConnection-Callback
+- `VoiceSession` — 字段 0 / 方法 8 — index.html#api-VoiceSession
 
 ## 来源优先级
 

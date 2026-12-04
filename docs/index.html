@@ -119,26 +119,26 @@
 
 <section class="screen" id="hero">
   <div class="pane dark">
-    <p class="kicker">COM.JIDU.CARSDK · 1.1.0</p>
+    <p class="kicker">COM.JIDU.CARSDK · 2.0.0</p>
     <div>
       <h1>车况<br>控车<br>地图</h1>
       <div class="sweep" aria-hidden="true"></div>
-      <p>极越车机上的 Android 客户端。通过 Binder 连接 CapService 与 MapService，收成 Java API。数据不经云端。</p>
+      <p>极越车机上的 Android 客户端。通过 Binder 连接 CapService 与地图的三个服务，收成 Java API。数据不经云端。</p>
       <div class="actions">
         <a class="btn" href="site/index.html">阅读文档</a>
         <a class="btn line" href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
-    <p class="kicker">两条绑定 · CAP 与地图分开</p>
+    <p class="kicker">四条绑定 · CAP 与地图分开</p>
   </div>
   <div class="pane bone">
     <div class="facts" id="stats" aria-label="规模">
-      <div><b data-count="79">79</b><span>公开类型</span></div>
-      <div><b data-count="447">447</b><span>公开字段</span></div>
-      <div><b data-count="268">268</b><span>公开方法</span></div>
+      <div><b data-count="176">176</b><span>公开类型</span></div>
+      <div><b data-count="1024">1024</b><span>公开字段</span></div>
+      <div><b data-count="697">697</b><span>公开方法</span></div>
       <div><b data-count="30">30</b><span>MINSDK</span></div>
     </div>
-    <div class="bar">Apache-2.0 · implementation 'com.github.fyh1996:jidu-car-sdk:1.1.0'</div>
+    <div class="bar">Apache-2.0 · implementation 'com.github.fyh1996:jidu-car-sdk:2.0.0'</div>
   </div>
 </section>
 
@@ -203,7 +203,7 @@
     <div>
       <p class="kicker">MAPCONNECTION · COM.JIDU.MAP</p>
       <h2>地图</h2>
-      <p>定位、终点、途经点和导航剩余距离。返回空串表示没有数据，不要当 JSON 解析。</p>
+      <p>定位、终点、途经点和导航剩余距离。返回空串表示没有数据，不要当 JSON 解析。摄像头坐标只有 MapAPIService 这条通道有。</p>
     </div>
     <ul class="stops" id="stops">
       <li class="on"><b>01</b><span>当前位置</span></li>
@@ -231,9 +231,9 @@
     <div>
       <div class="node">你的 App<small>调用 Java API</small></div>
       <div class="rail"><i></i></div>
-      <div class="node">jidu-car-sdk<small>CapConnection · MapConnection</small></div>
+      <div class="node">jidu-car-sdk<small>CapConnection · MapConnection · VoiceConnection · MapApiSession</small></div>
       <div class="rail late"><i></i></div>
-      <div class="node">两条绑定<small>互不经过对方</small></div>
+      <div class="node">四条绑定<small>互不经过对方</small></div>
     </div>
     <p>SDK 和你的 App 在同一进程里。</p>
   </div>
@@ -242,10 +242,10 @@
     <div>
       <div class="node">CapService<small>com.jidu.capservice</small></div>
       <div class="hrail"><i></i></div>
-      <div class="node">MapService<small>com.jidu.map</small></div>
+      <div class="node">MapService<small>com.jidu.map · VoiceService · MapAPIService</small></div>
       <div class="hrail late"><i></i></div>
     </div>
-    <p>中间只有 Binder。车况和地图各走各的服务。</p>
+    <p>中间只有 Binder。车况走 CapService；地图三条通道都在 com.jidu.map 进程里。</p>
   </div>
 </section>
 
