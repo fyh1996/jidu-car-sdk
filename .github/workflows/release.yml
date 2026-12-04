@@ -12,6 +12,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -22,9 +24,13 @@ jobs:
 
       - name: Configure Android SDK
         run: |
-          echo "sdk.dir=${ANDROID_SDK_ROOT}" >> local.properties
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-35"
+          echo "sdk.dir=${ANDROID_HOME}" >> local.properties
+          SDKMGR="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMGR" ]; then
+            SDKMGR="${ANDROID_HOME}/cmdline-tools/16.0/bin/sdkmanager"
+          fi
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-35"
 
       - name: Build release AAR
         run: ./gradlew :sdk:assembleRelease :sdk:test --stacktrace
