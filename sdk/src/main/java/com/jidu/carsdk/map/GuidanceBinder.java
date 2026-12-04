@@ -10,8 +10,11 @@ import android.os.RemoteException;
 
 /**
  * IGuidanceListener。事务 1 到 9 要 writeNoException，10 到 15 是 oneway。
- * 剩余米和秒在事务 10。事务 5 服务端不调用，这里只按声明读完。
- * 回调在主线程。
+ * 剩余米和秒在事务 10。回调在主线程。
+ *
+ * 服务端实际派发的只有事务 1、7、9、10、11、12、13、15。
+ * 事务 2、3、4、5、6、8 在服务端没有调用点，实现留空即可。
+ * 事务 14 同样不派发，详见 {@link Callback#onForwardCamerasUpdated}。
  */
 public final class GuidanceBinder extends Binder implements IInterface {
     public static final String DESCRIPTOR = "com.jidu.navi.exportservice.IGuidanceListener";
@@ -24,25 +27,30 @@ public final class GuidanceBinder extends Binder implements IInterface {
         default void onUpdateGuidanceStatus(int status) {
         }
 
+        /** 事务 2。服务端不派发。 */
         default void onUpdateLaneInfo(boolean visible, String lane) {
         }
 
+        /** 事务 3。服务端不派发。 */
         default void onUpdateRoadName(String road) {
         }
 
+        /** 事务 4。服务端不派发。 */
         default void onUpdateTurnInfo(int a, int b, int c, String primary, String secondary, int d, int e) {
         }
 
-        /** 服务端不派发。不要拿它当剩余距离。 */
+        /** 事务 5。服务端不派发。不要拿它当剩余距离，剩余距离在 onRemainInfoUpdated。 */
         default void onUpdateRemainingInfo(int first, int second, float third) {
         }
 
+        /** 事务 6。服务端不派发。限速读事务 11。 */
         default void onUpdateRoadSpeedLimit(int limit) {
         }
 
         default void onNaviStart(String destinationName) {
         }
 
+        /** 事务 8。服务端不派发。 */
         default void onNaviResume() {
         }
 
@@ -63,6 +71,18 @@ public final class GuidanceBinder extends Binder implements IInterface {
         default void onRefreshRouteUpdated(int status, int routeId, String extra) {
         }
 
+        /**
+         * 事务 14。前向测速摄像头，服务端不派发，也不是摄像头画面。
+         *
+         * **服务端不会调用这个方法，收到回调的概率是零。**
+         * 服务端 BaseBinderImpl.onGuidingRoutDetailForwardCamerasUpdated 是空方法体，
+         * 上游 GuidanceManager 派发的数据在导出层被丢弃，从不写进 remoteGuidanceObserverList。
+         * 导出层的 ForwardCameraInfo bean 也没有 position 字段，且全 APK 零引用。
+         *
+         * 保留实现只是为了协议完整：Binder 必须正确读走这个 String，
+         * 否则服务端后续事务会读到错位的数据。
+         * 不要基于它写业务逻辑。
+         */
         default void onForwardCamerasUpdated(String json) {
         }
 

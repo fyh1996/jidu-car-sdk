@@ -28,6 +28,12 @@ public final class McPoint {
         this.type = type;
     }
 
+    /** 供 CameraParcel 从 mapservice 的 MSPoint Parcel 形状构造，不做 JSON 兜底换算。 */
+    static McPoint of(Double latitudeY, Double longitudeX, Integer latitudeE6, Integer longitudeE6,
+                      Double altitude, Integer type) {
+        return new McPoint(latitudeY, longitudeX, latitudeE6, longitudeE6, altitude, type);
+    }
+
     public static McPoint parse(JSONObject object) {
         if (object == null) {
             return null;

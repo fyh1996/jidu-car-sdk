@@ -8,15 +8,26 @@ import android.os.Looper;
 import android.os.Parcel;
 import android.os.RemoteException;
 
-/** IMapStatusListener。oneway。整数含义在导出层没有枚举。回调在主线程。 */
+/**
+ * IMapStatusListener。oneway，全部 5 个事务。回调在主线程。
+ * 整数含义在导出层没有枚举。
+ */
 public final class MapStatusBinder extends Binder implements IInterface {
     public static final String DESCRIPTOR = "com.jidu.navi.exportservice.IMapStatusListener";
 
     public interface Callback {
+        /** 地图加载完成。无参数。 */
+        default void onMapLoadSuccess() {
+        }
+
         default void onMapStatusChanged(int status) {
         }
 
         default void onMapPageChanged(int page) {
+        }
+
+        /** 地图显示或隐藏。 */
+        default void onMapShowHideChanged(boolean shown) {
         }
 
         default void onAnpStatusChanged(int status) {
@@ -46,6 +57,13 @@ public final class MapStatusBinder extends Binder implements IInterface {
         data.enforceInterface(DESCRIPTOR);
         switch (code) {
             case 1:
+                // onMapLoadSuccess 没有参数，Parcel 里没有数据可读。
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        callback.onMapLoadSuccess();
+                    }
+                });
                 return true;
             case 2: {
                 final int status = data.readInt();
@@ -67,9 +85,17 @@ public final class MapStatusBinder extends Binder implements IInterface {
                 });
                 return true;
             }
-            case 4:
-                data.readInt();
+            case 4: {
+                // 服务端按 writeInt 写布尔，客户端读 int 判非零。
+                final boolean shown = data.readInt() != 0;
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        callback.onMapShowHideChanged(shown);
+                    }
+                });
                 return true;
+            }
             case 5: {
                 final int status = data.readInt();
                 main.post(new Runnable() {

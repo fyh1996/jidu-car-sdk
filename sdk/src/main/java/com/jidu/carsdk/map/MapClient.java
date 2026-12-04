@@ -35,6 +35,11 @@ public final class MapClient {
     public static final int TRANSACTION_START_ROUTE = 19;
     public static final int TRANSACTION_SELECT_ROUTE = 20;
     public static final int TRANSACTION_DISTRICT = 21;
+    /**
+     * 服务端 MapServiceStub.notifyLocationChanged 只打一行日志，方法体没有别的动作。
+     * 调用它不会有任何效果，所以 SDK 不暴露这个事务。
+     */
+    public static final int TRANSACTION_NOTIFY_LOCATION = 22;
     public static final int TRANSACTION_BAIDU_VERSION = 23;
     public static final int TRANSACTION_GUIDANCE_TBT = 24;
     public static final int TRANSACTION_ROAD_CONDITION = 25;
@@ -43,8 +48,12 @@ public final class MapClient {
     public static final int TRANSACTION_MAP_VERSION = 28;
     public static final int TRANSACTION_FORMAT_REMAIN = 29;
     public static final int TRANSACTION_FOREGROUND = 30;
+    public static final int TRANSACTION_OPERATIONAL_HANDLE = 31;
     public static final int TRANSACTION_ENGINE = 32;
     public static final int TRANSACTION_ANP = 33;
+    public static final int TRANSACTION_EXEC_NAVI_API = 34;
+    public static final int TRANSACTION_EXEC_ROUTE_API = 35;
+    public static final int TRANSACTION_EXEC_MAP_API = 36;
 
     public static final int ENGINE_NOT_READY = 0;
     public static final int ENGINE_NO_LOCATION = 1;
@@ -201,6 +210,87 @@ public final class MapClient {
 
     public String getAnpStatus() throws RemoteException {
         return transactString(TRANSACTION_ANP);
+    }
+
+    /**
+     * 按 business 分发到地图的九个非原子业务。
+     * handleParams 是 VoiceActionParams 的 JSON，business 字段取值见 {@link OperationalBusiness}。
+     * 未知 business 时返回 ExportBaseError，code 为 -1。
+     */
+    public String mapOperationalHandle(String handleParams, IBinder callback) throws RemoteException {
+        return transactStringWithCallback(TRANSACTION_OPERATIONAL_HANDLE, handleParams, callback);
+    }
+
+    /**
+     * 按方法名反射调用 ExportNaviUtils 的能力。
+     * ability 是方法名，命中哪个重载由服务端 getDeclaredMethods 的顺序决定，不确定。
+     * 返回值只接受 String；服务端方法返回 int、boolean、List 时会得到 ExportBaseError(-1)。
+     * 导航类能力清单见 {@link NaviAbility}。
+     */
+    public String execNaviApi(String source, String ability, String mapParams, IBinder callback) throws RemoteException {
+        return transactApi(TRANSACTION_EXEC_NAVI_API, source, ability, mapParams, callback);
+    }
+
+    /**
+     * 按方法名反射调用 ExportRouteUtils 的能力。约束同 {@link #execNaviApi}。
+     * 算路类能力清单见 {@link RouteAbility}。
+     */
+    public String execRouteApi(String source, String ability, String mapParams, IBinder callback) throws RemoteException {
+        return transactApi(TRANSACTION_EXEC_ROUTE_API, source, ability, mapParams, callback);
+    }
+
+    /**
+     * 按方法名反射调用 ExportMapUtils 的能力。约束同 {@link #execNaviApi}。
+     * 地图类能力清单见 {@link MapAbility}。
+     */
+    public String execMapApi(String source, String ability, String mapParams, IBinder callback) throws RemoteException {
+        return transactApi(TRANSACTION_EXEC_MAP_API, source, ability, mapParams, callback);
+    }
+
+    private String transactApi(final int code, final String source, final String ability, final String mapParams,
+                               final IBinder callback) throws RemoteException {
+        return BinderCalls.await(new Callable<String>() {
+            @Override
+            public String call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeString(source);
+                    in.writeString(ability);
+                    in.writeString(mapParams);
+                    in.writeStrongBinder(callback);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return out.readString();
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
+    }
+
+    private String transactStringWithCallback(final int code, final String arg, final IBinder callback)
+            throws RemoteException {
+        return BinderCalls.await(new Callable<String>() {
+            @Override
+            public String call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeString(arg);
+                    in.writeStrongBinder(callback);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return out.readString();
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 
     private void transactBinder(final int code, final IBinder binder) throws RemoteException {

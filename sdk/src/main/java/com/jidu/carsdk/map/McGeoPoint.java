@@ -23,6 +23,11 @@ public final class McGeoPoint {
         this.wgsll = wgsll;
     }
 
+    /** 供 CameraParcel 从 mapservice 的 MSGeoPoint Parcel 形状构造。 */
+    static McGeoPoint of(int defaultType, McPoint bdll, McPoint bdmc, McPoint gcjll, McPoint wgsll) {
+        return new McGeoPoint(defaultType, bdll, bdmc, gcjll, wgsll);
+    }
+
     public static McGeoPoint parse(JSONObject object) {
         if (object == null) {
             return null;

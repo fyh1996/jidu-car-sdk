@@ -340,6 +340,61 @@ public final class MapSession {
         }));
     }
 
+    /**
+     * 按方法名反射调用导航能力。ability 见 {@link NaviAbility}。
+     * 返回值只接受 String，服务端方法返回其他类型时得到 ExportBaseError(-1)。
+     * callback 可为 null，但需要异步结果的能力（getNaviSoc）必须传。
+     */
+    public ExportBody execNaviApi(final String source, final String ability, final String mapParams,
+                                  ICallbackBinder.Callback callback) {
+        final ICallbackBinder binder = callback == null ? null : new ICallbackBinder(callback);
+        return ExportBody.parse(call("execNaviApi", new Remote<String>() {
+            @Override
+            public String run() throws RemoteException {
+                return client.execNaviApi(source, ability, mapParams, binder);
+            }
+        }));
+    }
+
+    /** 按方法名反射调用算路能力。ability 见 {@link RouteAbility}。 */
+    public ExportBody execRouteApi(final String source, final String ability, final String mapParams,
+                                   ICallbackBinder.Callback callback) {
+        final ICallbackBinder binder = callback == null ? null : new ICallbackBinder(callback);
+        return ExportBody.parse(call("execRouteApi", new Remote<String>() {
+            @Override
+            public String run() throws RemoteException {
+                return client.execRouteApi(source, ability, mapParams, binder);
+            }
+        }));
+    }
+
+    /** 按方法名反射调用地图能力。ability 见 {@link MapAbility}。 */
+    public ExportBody execMapApi(final String source, final String ability, final String mapParams,
+                                 ICallbackBinder.Callback callback) {
+        final ICallbackBinder binder = callback == null ? null : new ICallbackBinder(callback);
+        return ExportBody.parse(call("execMapApi", new Remote<String>() {
+            @Override
+            public String run() throws RemoteException {
+                return client.execMapApi(source, ability, mapParams, binder);
+            }
+        }));
+    }
+
+    /**
+     * 按 business 分发非原子业务。business 见 {@link OperationalBusiness}。
+     * params 是 VoiceActionParams 的 JSON，形如 {"business":"...","params":{...}}。
+     * 未知 business 返回 code 为 -1 的 ExportBaseError。
+     */
+    public ExportBody operationalHandle(final String params, ICallbackBinder.Callback callback) {
+        final ICallbackBinder binder = callback == null ? null : new ICallbackBinder(callback);
+        return ExportBody.parse(call("mapOperationalHandle", new Remote<String>() {
+            @Override
+            public String run() throws RemoteException {
+                return client.mapOperationalHandle(params, binder);
+            }
+        }));
+    }
+
     public void close() {
         if (closed) {
             return;
