@@ -426,7 +426,7 @@
     <a href="#faq">常见问题</a>
   </nav>
   <div class="nav-spacer"></div>
-  <span class="version-pill">main</span>
+  <span class="version-pill">1.0.0</span>
   <div class="search-box">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="navSearch" type="search" placeholder="搜索文档" aria-label="搜索文档">
@@ -467,7 +467,7 @@
         <a href="#map-connect">连接与初始化</a>
         <a href="#map-query">主动查询</a>
         <a href="#map-listeners">回调监听</a>
-        <a href="#map-forward-camera">前向测速摄像头</a>
+        <a href="#map-unused-callbacks">未派发的回调</a>
         <a href="#map-remain">剩余信息该读哪一个</a>
         <a href="#map-models">坐标与地点模型</a>
         <a href="#map-state">状态码速查</a>
@@ -586,7 +586,7 @@
         <div class="card">
           <div class="icon">🧩</div>
           <h4>零外部依赖</h4>
-          <p>纯 Java 实现，JSON 用系统 <code>org.json</code>，Gradle 依赖为空。</p>
+          <p>纯 Java 实现，JSON 用系统 <code>org.json</code>。打进 App 的产物没有第三方库。</p>
         </div>
       </div>
 
@@ -606,7 +606,7 @@
           <tbody>
             <tr><td>连接</td><td><code>CapConnection</code></td><td><code>MapConnection</code></td></tr>
             <tr><td>会话</td><td><code>CapSession</code></td><td><code>MapSession</code></td></tr>
-            <tr><td>底层 Binder</td><td><code>CapClient</code> · 事务 1～5</td><td><code>MapClient</code> · 事务 1～33</td></tr>
+            <tr><td>底层 Binder</td><td><code>CapClient</code> · 事务 1～5</td><td><code>MapClient</code> · 事务 1～21、23～30、32～33（没有 22 和 31）</td></tr>
             <tr><td>结果包装</td><td><code>CapResponse</code></td><td>模型类 + <code>ExportBody</code></td></tr>
             <tr><td>线程</td><td colspan="2">同步调用在调用线程阻塞；所有回调切回主线程</td></tr>
           </tbody>
@@ -629,7 +629,7 @@
         </div>
         <div>
           <dt>对应版本</dt>
-          <dd><code>main</code> 分支，生成于 <time datetime="2026-12-03">2026-12-03</time></dd>
+          <dd>库版本 <code>1.0.0</code>（<code>main</code>），文档更新于 <time datetime="2026-12-04">2026-12-04</time></dd>
         </div>
         <div>
           <dt>源码根目录</dt>
@@ -708,12 +708,12 @@
         <table>
           <thead><tr><th>项</th><th>要求</th><th>说明</th></tr></thead>
           <tbody>
-            <tr><td>JDK</td><td>17</td><td>Android Gradle Plugin 8.2.2 所需</td></tr>
+            <tr><td>JDK</td><td>17</td><td>Android Gradle Plugin 8.6.1 所需</td></tr>
             <tr><td>Android SDK</td><td>35</td><td>库的 <code>compileSdk 35</code></td></tr>
             <tr><td>minSdk</td><td>30（Android 11）</td><td>库与车机系统版本对齐</td></tr>
             <tr><td>targetSdk</td><td>30</td><td>库默认值，App 可按需覆盖</td></tr>
             <tr><td>Java 兼容</td><td>1.8</td><td><code>sourceCompatibility</code> / <code>targetCompatibility</code></td></tr>
-            <tr><td>外部依赖</td><td>无</td><td><code>sdk/build.gradle</code> 的 dependencies 为空</td></tr>
+            <tr><td>外部依赖</td><td>运行时无</td><td>依赖块里只有 <code>testImplementation</code>（JUnit、<code>org.json</code>），不会打进 AAR。JSON 用 Android 自带的 <code>org.json</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -887,13 +887,13 @@ map.bind();
         <table>
           <thead><tr><th>方法</th><th>路由</th><th>行为</th></tr></thead>
           <tbody>
-            <tr><td><code>readSignals(String...)</code></td><td>carsettings / commonLogic / getSignalsValue</td><td>一次请求多个信号名</td></tr>
-            <tr><td><code>readSignals(List&lt;String&gt;)</code></td><td>同上</td><td>超过 15 个自动分段，再合并结果</td></tr>
+            <tr><td><code>readSignals(String...)</code></td><td>carsettings / commonLogic / getSignalsValue</td><td>转给 List 重载。超过 15 个同样分段</td></tr>
+            <tr><td><code>readSignals(List&lt;String&gt;)</code></td><td>同上</td><td>超过 <code>CHUNK</code>（15）个按段请求，再合并结果</td></tr>
             <tr><td><code>readBulk()</code></td><td>同上</td><td>读 <code>SignalNames.BULK</code> 收录的批量信号</td></tr>
             <tr><td><code>status().signals(...)</code></td><td>同上</td><td>等价于 readSignals，挂在语义读门面下</td></tr>
             <tr><td><code>status().bulk()</code></td><td>同上</td><td>等价于 readBulk</td></tr>
             <tr><td><code>call(...)</code></td><td>自定义</td><td>任意四段路由，直接拿 CapResponse</td></tr>
-            <tr><td><code>callAsync(...)</code></td><td>自定义</td><td>走事务 2，结果回调到主线程</td></tr>
+            <tr><td><code>callAsync(...)</code></td><td>自定义</td><td>走事务 2。发送会等到车机受理；结果回到主线程。<code>onSignal</code> 的 value 固定是 <code>null</code>，名字取 bundle 里的 <code>action</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -914,7 +914,8 @@ map.bind();
             <tr><td><code>limitSoc()</code></td><td>充电目标电量（%）</td><td><code>remainChargingTime()</code></td><td>剩余充电时间</td></tr>
             <tr><td><code>chargingState()</code></td><td>充电状态</td><td><code>configEnergy()</code></td><td>配置电耗（kWh/100km）</td></tr>
             <tr><td><code>batteryTemp()</code></td><td>电池温度（℃）</td><td><code>batteryMaxCapacity()</code></td><td>电池最大容量（kWh）</td></tr>
-            <tr><td><code>speed()</code></td><td>车速</td><td><code>gear()</code></td><td>档位（0 P / 1 R / 2 N / 3 D）</td></tr>
+            <tr><td><code>speed()</code></td><td>车速。单位不能从静止时的 0 判断</td><td><code>gear()</code></td><td>档位（0 P / 1 R / 2 N / 3 D / 4 未知）</td></tr>
+            <tr><td><code>energyRecoveryRate()</code></td><td>能量回收比例。实车见过成功但值为空串</td><td><code>doorChildLock(params)</code></td><td>指定位置的儿童锁，结果键就是传入的位置</td></tr>
             <tr><td><code>driveMode()</code></td><td>驾驶模式</td><td><code>door(params)</code></td><td>指定车门状态</td></tr>
             <tr><td><code>tailgate()</code></td><td>尾门状态</td><td><code>centralLock()</code></td><td>中控锁</td></tr>
             <tr><td><code>leftRearChildLock()</code></td><td>左后儿童锁</td><td><code>rightRearChildLock()</code></td><td>右后儿童锁</td></tr>
@@ -927,6 +928,7 @@ map.bind();
         </table>
       </div>
       <p>胎压／胎温四个角都有对应方法：<code>tyrePressureFrontRight()</code>、<code>tyrePressureRearLeft()</code>、<code>tyrePressureRearRight()</code>，以及同命名规则的 <code>tyreTemp*</code>。</p>
+      <p><code>remainChargingTime()</code> 在未插枪时可能返回 <code>2047</code>。这是无效占位，不是 2047 分钟。档位 4 对应 <code>SignalValues.Gear.UNKNOWN</code>。</p>
       <div class="code-block">
         <div class="code-head"><span class="lang">Java</span><span class="code-name">语义读</span><button class="copy-btn" type="button">复制</button></div>
         <pre><code>io.execute(new Runnable() {
@@ -1012,7 +1014,7 @@ session.unsubscribe("MWCarSpeed", CapSession.TYPE_NATIVE_OR_PROXY, speedListener
           <thead><tr><th>键</th><th>类型</th><th>含义</th></tr></thead>
           <tbody>
             <tr><td><code>ErrCode</code></td><td>String</td><td><code>"0"</code> 成功；<code>-1000</code> 超时、<code>-1001</code> 路由失败、<code>-1002</code> 执行失败、<code>-1003</code> 结果为空。批量读时可能缺失</td></tr>
-            <tr><td><code>ErrJson</code></td><td>String</td><td>JSON 数组，某一路信号失败时出现，项含 <code>signal</code> 与 <code>code</code></td></tr>
+            <tr><td><code>ErrJson</code></td><td>String</td><td>JSON 数组，某一路信号失败时出现，项含 <code>signal</code> 与 <code>code</code>。取不到值时常见 <code>"613"</code>，整包为空时 <code>"-1"</code></td></tr>
             <tr><td><code>CapTimeJson</code></td><td>String</td><td>每项含 <code>signal</code> 与 <code>time</code>，开机后单调纳秒，不是 Unix 时间</td></tr>
             <tr><td><code>CAP_CACHE</code></td><td>String</td><td><code>"1"</code> 表示这次结果是缓存值</td></tr>
             <tr><td>信号名本身</td><td>String</td><td>这一路的原始值，字符串形式的数字或文本，不带单位</td></tr>
@@ -1089,6 +1091,7 @@ for (CapResponse.SignalTime t : r.times()) {
           </tbody>
         </table>
       </div>
+      <p>协议里没有事务 22 和 31。<code>ExportBody</code> 的数据在 <code>data</code> 里：<code>roadCondition()</code> 用 <code>RoadCondition.from(body)</code> 取各段米数和秒数；<code>supplyGuidance()</code>、<code>foreground()</code> 的 data 是布尔。<code>mapViewState()</code> 和 <code>anpStatus()</code> 的 data 是整数。整数构造有一条特殊规则：参数是 <code>-1</code> 时 <code>code=-1</code>；参数是 <code>0</code> 时 <code>code=0</code> 且没有 data；其他整数仍写成 <code>code=0</code>，数字放在 data 里。算路成功回调用 <code>RouteResult.parse</code>，发送到车用 <code>SendRoute.parse</code>，当前城市用 <code>CityInfo.parse</code>。</p>
       <div class="code-block">
         <div class="code-head"><span class="lang">Java</span><span class="code-name">定位、终点、途经点</span><button class="copy-btn" type="button">复制</button></div>
         <pre><code>io.execute(new Runnable() {
@@ -1125,51 +1128,28 @@ for (CapResponse.SignalTime t : r.times()) {
           </tbody>
         </table>
       </div>
-      <p>导航回调 <code>GuidanceBinder.Callback</code> 提供了全部 15 个声明方法的默认空实现，按需覆写即可。服务端实际派发的事务：<code>1</code> 状态、<code>7</code> 终点名、<code>9</code> 到达模式、<code>10</code> 剩余信息、<code>11</code> 绑路、<code>12</code> 换路、<code>13</code> 刷新路线、<code>14</code> 前向测速摄像头、<code>15</code> 途经点到达。</p>
-      <div class="custom-block warning">
-        <div class="block-title">事务 5 不会被调用</div>
-        <p><code>onUpdateRemainingInfo(int, int, float)</code> 虽然接口里声明了，服务端不会派发。接剩余距离请用事务 10 的 <code>onRemainInfoUpdated</code>，或直接主动查 <code>guidance()</code>。</p>
-      </div>
+      <p>导航回调 <code>GuidanceBinder.Callback</code> 提供了全部 15 个声明方法的默认空实现，按需覆写即可。服务端实际派发的事务：<code>1</code> 状态、<code>7</code> 终点名、<code>9</code> 到达模式、<code>10</code> 剩余信息、<code>11</code> 绑路、<code>12</code> 换路、<code>13</code> 刷新路线、<code>15</code> 途经点到达。能力监听里，定位变化、家／公司地址、发送到车分别用回调原文解析：发送到车走 <code>SendRoute.parse</code>。位置监听的当前城市走 <code>CityInfo.parse</code>。算路成功走 <code>RouteResult.parse</code>，失败仍是 <code>ExportBody</code>。</p>
 
-      <h3 id="map-forward-camera">前向测速摄像头（电子眼）</h3>
-      <p>导航过程中，服务端会通过<strong>事务 14</strong> 主动推送前方测速摄像头信息。这是<strong>导航电子眼数据</strong>，不是车载摄像头的画面——SDK 无法获取任何摄像头视频流。</p>
+      <h3 id="map-unused-callbacks">声明了但服务端不调用的回调</h3>
+      <span id="map-forward-camera"></span>
+      <p><code>docs/地图导航接入.md</code> 把下面这些放在「接口有声明、服务端没有调用」。覆写它们收不到数据，不要据此做功能。</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>项目</th><th>值</th></tr></thead>
+          <thead><tr><th>事务</th><th>方法</th><th>说明</th></tr></thead>
           <tbody>
-            <tr><td>注册入口</td><td><code>session.setGuidanceListener(callback)</code>（注册事务 3 / 反注册 4）</td></tr>
-            <tr><td>回调方法</td><td><code>GuidanceBinder.Callback.onForwardCamerasUpdated(String json)</code></td></tr>
-            <tr><td>事务号</td><td><code>14</code>，oneway，回调经 Handler 切回主线程</td></tr>
-            <tr><td>参数</td><td>一个 <code>String</code>，服务端原样给出的 JSON；源码只有参数类型，没有形参名，也没有内置解析类</td></tr>
-            <tr><td>触发时机</td><td>导航中由导航引擎推送；无主动查询接口</td></tr>
+            <tr><td>2</td><td><code>onUpdateLaneInfo</code></td><td>车道</td></tr>
+            <tr><td>3</td><td><code>onUpdateRoadName</code></td><td>路名</td></tr>
+            <tr><td>4</td><td><code>onUpdateTurnInfo</code></td><td>转向</td></tr>
+            <tr><td>5</td><td><code>onUpdateRemainingInfo</code></td><td>剩余距离的 int 版。真正的米和秒在事务 10</td></tr>
+            <tr><td>6</td><td><code>onUpdateRoadSpeedLimit</code></td><td>限速。限速读事务 11 的 <code>speedLimit</code></td></tr>
+            <tr><td>8</td><td><code>onNaviResume</code></td><td>恢复导航</td></tr>
+            <tr><td>14</td><td><code>onForwardCamerasUpdated</code></td><td>前向测速摄像头。参数只有一个 String，没有解析类，也不是摄像头画面</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="code-block">
-        <div class="code-head"><span class="lang">Java</span><span class="code-name">接收前向测速摄像头信息</span><button class="copy-btn" type="button">复制</button></div>
-        <pre><code>session.setGuidanceListener(new GuidanceBinder.Callback() {
-    @Override
-    public void onForwardCamerasUpdated(String json) {
-        // 回调已在主线程。json 是导航引擎给的原始串，SDK 未做解析。
-        // 字段结构源码里没有定义，先原样打印，按实车导出的 JSON 确认字段。
-        Log.d("camera", json);
-
-        // 若已确认结构，可自行解析，例如：
-        // JSONObject obj = new JSONObject(json);
-        // JSONArray list = obj.optJSONArray("cameras");
-    }
-});
-
-// 退出导航时反注册，传 null 即可
-session.setGuidanceListener(null);</code></pre>
-      </div>
       <div class="custom-block danger">
         <div class="block-title">这不是摄像头画面</div>
-        <p><code>onForwardCamerasUpdated</code> 推送的是测速点位置类数据。SDK 里唯一带 "camera" 字样的就是这个方法，没有任何 <code>Surface</code> / <code>Bitmap</code> / 视频流接口。想读取车载摄像头画面需要车厂独立的相机服务 API，不在本 SDK 范围内。</p>
-      </div>
-      <div class="custom-block tip">
-        <div class="block-title">JSON 结构未在源码定义</div>
-        <p><code>docs/地图导航接入.md</code> 的事务表只记录了参数类型是 <code>String</code>、方向为 <code>oneway</code>，没有给出字段样本。接入时应先在真机上打印回调原文确认字段，不要凭猜测写解析逻辑。</p>
+        <p>SDK 里带 camera 字样的只有 <code>onForwardCamerasUpdated</code>。没有 <code>Surface</code>、<code>Bitmap</code> 或视频流。车载摄像头画面不在本 SDK 里。</p>
       </div>
 
       <h3 id="map-remain">剩余信息该读哪一个</h3>
@@ -1215,8 +1195,7 @@ public void onMapMatchInfoUpdated(String json) {
           <tbody>
             <tr><td><code>McPoint</code></td><td>经纬度点；<code>latitudeY</code>／<code>longitudeX</code> 为十进制度，GCJ-02；E6 字段乘 100000；无效哨兵 <code>Double.MIN_VALUE</code>／<code>Integer.MIN_VALUE</code></td></tr>
             <tr><td><code>McGeoPoint</code></td><td>一个地点四套坐标：<code>bdll</code>、<code>bdmc</code>、<code>gcjll</code>、<code>wgsll</code>；<code>defaultType</code> 决定默认点，<code>2</code> 表示 GCJ-02</td></tr>
-            <tr><td><code>McRoutePoint</code></td><td>终点／途经点：名称、地址、POI id、<code>poiType</code>、<code>naviPoint</code>、<code>viewPoint</code>、<code>tag</code></td></tr>
-            <tr><td><code>McRouteWayPoint</code></td><td>继承路线点，增加 <code>addTime</code>（毫秒）与 <code>isPassed</code></td></tr>
+            <tr><td><code>McRoutePoint</code></td><td>终点和途经点共用这一类：名称、地址、POI id、<code>poiType</code>、<code>naviPoint</code>、<code>viewPoint</code>、<code>tag</code>。途经点再多 <code>addTime</code>（毫秒）和 <code>passed</code>（JSON 键是 <code>isPassed</code>）。没有单独的 <code>McRouteWayPoint</code></td></tr>
             <tr><td><code>GuidanceTbt</code></td><td>带单位的剩余距离、剩余时间、预计到达钟点，以及到下一途经点的对应字段</td></tr>
             <tr><td><code>RemainInfo</code></td><td>事务 10 的原始 JSON，米和秒是 int</td></tr>
             <tr><td><code>ExportBody</code></td><td>通用外壳 <code>code</code> / <code>msg</code> / <code>data</code>，多个查询的返回对象</td></tr>
@@ -1281,7 +1260,7 @@ public void onMapMatchInfoUpdated(String json) {
             <tr><td>7 / 8</td><td>register / unregisterStatus</td><td>地图状态</td></tr>
             <tr><td>9 / 10</td><td>register / unregisterRoute</td><td>算路状态</td></tr>
             <tr><td>11 / 12</td><td>register / unregisterEngine</td><td>引擎状态</td></tr>
-            <tr><td>13～33</td><td>setClientId … getAnpStatus</td><td>主动查询与控制，详见「主动查询」</td></tr>
+            <tr><td>13～21、23～30、32～33</td><td>setClientId … getAnpStatus</td><td>主动查询与控制。没有事务 22 和 31</td></tr>
           </tbody>
         </table>
       </div>
@@ -1294,14 +1273,14 @@ public void onMapMatchInfoUpdated(String json) {
       <p class="lead">SDK 在 Binder 调用外面加了一层保护。了解这些机制能解释两类常见异常：为什么主线程查询会直接抛异常，以及为什么服务端卡住时不会永久阻塞。</p>
 
       <h3 id="reliability-thread">主线程硬检查</h3>
-      <p><code>SdkChecks</code> 在 <code>CapSession.call</code>、<code>MapSession</code> 的全部查询、<code>setClientId</code>、<code>selectRoute</code>、<code>engineStatus</code> 入口检查当前 Looper。在主线程调用会直接抛 <code>IllegalStateException</code>，而不是默默 ANR。</p>
+      <p><code>SdkChecks</code> 在 <code>CapSession.call</code>、<code>MapSession</code> 的全部查询、<code>setClientId</code>、<code>selectRoute</code>、<code>engineStatus</code> 入口检查当前 Looper。在主线程调用会直接抛 <code>IllegalStateException</code>。<code>callAsync</code>、信号订阅和地图监听的注册不查主线程，但下面的硬超时仍然罩住它们的 Binder 发送。</p>
       <div class="custom-block warning">
         <div class="block-title">回调已在主线程</div>
         <p><code>CapSignalListener</code> 和六个 Binder 的 Callback 都通过 Handler 切回主线程。回调里不要做耗时操作；查询请另开工作线程。</p>
       </div>
 
       <h3 id="reliability-timeout">客户端硬超时</h3>
-      <p><code>BinderCalls</code> 把同步 Binder 调用放到独立线程执行，用 <code>Future</code> 做硬超时，超过 <code>timeoutMs + 1000ms</code> 抛 <code>JiduTimeoutException</code>。原来的 <code>CAP_TIMEOUT</code> 仍保留并透传服务端，客户端超时是额外兜底，防止服务端无响应时调用线程永久卡住。</p>
+      <p><code>BinderCalls</code> 把阻塞的 <code>transact</code> 放到独立线程，用 <code>Future</code> 做硬超时，超过 <code>timeoutMs + GRACE_MS</code>（多等 1000 毫秒）抛 <code>JiduTimeoutException</code>，再包成 <code>JiduCallException.TIMEOUT</code>。覆盖范围是 <code>CapClient</code> 的 <code>interactSync</code>、<code>interactAsync</code> 的发送、<code>subscribe</code>、<code>unsubscribe</code>、<code>subscribeSticky</code>，以及 <code>MapClient</code> 的每一次 <code>transact</code>（查询、改监听、<code>setClientId</code>、<code>selectRoute</code>、<code>engineStatus</code>）。<code>CAP_TIMEOUT</code> 仍写进 bundle 交给服务端；客户端这一层是防止调用线程永久卡住。超时后池里的那次调用还会继续等服务端，调用方已经返回。</p>
 
       <h3 id="reliability-connection">连接状态机</h3>
       <p><code>CapConnection</code> 和 <code>MapConnection</code> 继承 <code>ServiceBinding</code> 公共基类。服务断开、binding 死亡（<code>onBindingDied</code>）、空绑定（<code>onNullBinding</code>）都会把 <code>bound</code> 复位，修复了早期"服务被杀后 <code>bind()</code> 误以为已绑定而直接返回"的问题。</p>
@@ -1324,7 +1303,7 @@ public void onMapMatchInfoUpdated(String json) {
       </div>
 
       <h3 id="reliability-subscribe">订阅一致性</h3>
-      <p><code>subscribe</code> / <code>unsubscribe</code> 在锁内决定是否需要向车机订阅，锁外调用 Binder，失败时回滚订阅表——既避免持锁做跨进程调用，又保证同一信号只有一个订阅。<code>close()</code> 按 signal + type 去重反订阅，不会因多个监听重复发请求。地图监听器设置器统一为"先注册新的、成功后再替换字段、最后注销旧的"，注册失败时旧监听仍然有效。</p>
+      <p>同一 <code>signal + type</code> 只有第一条监听会向车机 <code>subscribe</code>，别的信号各自登记，互不影响。取消到这个组合的最后一个监听才 <code>unSubscribe</code>。锁内只改订阅表，Binder 在锁外调用；失败时把刚加的那条从表里拿掉。<code>close()</code> 按 signal + type 去重反订阅。地图监听替换是先注册新的，成功后再把字段指过去，最后注销旧的；注册失败时字段不变。传入 <code>null</code> 清空时先注销，注销失败则旧监听还留在字段里。</p>
     </section>
 
     <!-- 类清单 -->
@@ -1333,7 +1312,7 @@ public void onMapMatchInfoUpdated(String json) {
       <div class="cards">
         <div class="card">
           <h4>com.jidu.carsdk</h4>
-          <p><code>JiduCallException</code> — 所有 Binder 调用失败的运行时异常包装。</p>
+          <p><code>ServiceBinding</code>、<code>BinderCalls</code>、<code>SdkChecks</code>、<code>JiduCallException</code>、<code>JiduTimeoutException</code>。</p>
         </div>
         <div class="card">
           <h4>com.jidu.carsdk.cap</h4>
@@ -1364,7 +1343,7 @@ public void onMapMatchInfoUpdated(String json) {
         <div class="block-title">怎么读这张表</div>
         <p>方法列里的签名就是源码里的声明形式：回调接口的 <code>default</code> 方法已有空实现，按需覆写；无 <code>default</code> 的抽象方法必须由调用方实现。字段列给出类型与源码中的初始值。没有 JavaDoc 的条目会标注“源码未附注释”，其语义以所在章节的用法示例和协议文档为准。机器可读版本见 <a href="api-index.json">api-index.json</a>。</p>
       </div>
-      <div class="api-stats"><span><strong>82</strong> 个类 / 嵌套类</span><span><strong>447</strong> 个公开字段</span><span><strong>275</strong> 个公开方法</span></div>
+      <div class="api-stats"><span><strong>79</strong> 个类 / 嵌套类</span><span><strong>447</strong> 个公开字段</span><span><strong>268</strong> 个公开方法</span></div>
 
       <h3 id="api-com-jidu-carsdk">com.jidu.carsdk · 根包</h3>
       <article class="api-class" id="api-BinderCalls" data-api-class="BinderCalls">
@@ -1374,9 +1353,8 @@ public void onMapMatchInfoUpdated(String json) {
           <div class="table-wrap"><table><thead><tr><th>字段</th><th>类型 / 声明</th><th>源码值</th><th>说明</th></tr></thead><tbody>
             <tr id="api-BinderCalls-field-GRACE-MS"><td><a href="#api-BinderCalls-field-GRACE-MS"><code>GRACE_MS</code></a></td><td><code>public static final long GRACE_MS</code></td><td><code>1000L</code></td><td>服务端拿到 CAP_TIMEOUT 后还会做一些处理，客户端多等一秒再判定超时。</td></tr>
           </tbody></table></div></details>
-        <details class="api-group" open><summary>方法 <span class="api-count">2</span></summary>
+        <details class="api-group" open><summary>方法 <span class="api-count">1</span></summary>
           <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
-            <tr id="api-BinderCalls-method-newThread-1"><td><a href="#api-BinderCalls-method-newThread-1"><code>public Thread newThread(Runnable r)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-BinderCalls-method-await-1"><td><a href="#api-BinderCalls-method-await-1"><code>public static &lt;T&gt; T await(final Callable&lt;T&gt; call, String operation, long timeoutMs) throws RemoteException</code></a></td><td>在线程池里执行阻塞调用，最多等待 timeoutMs + GRACE_MS。</td></tr>
           </tbody></table></div></details>
       </article>
@@ -1563,14 +1541,13 @@ public void onMapMatchInfoUpdated(String json) {
             <tr id="api-CapSession-field-TYPE-PROXY"><td><a href="#api-CapSession-field-TYPE-PROXY"><code>TYPE_PROXY</code></a></td><td><code>public static final int TYPE_PROXY</code></td><td><code>-1</code></td><td>小于 0：只走通用订阅。</td></tr>
             <tr id="api-CapSession-field-TYPE-NATIVE-OR-PROXY"><td><a href="#api-CapSession-field-TYPE-NATIVE-OR-PROXY"><code>TYPE_NATIVE_OR_PROXY</code></a></td><td><code>public static final int TYPE_NATIVE_OR_PROXY</code></td><td><code>0</code></td><td>0 到 99：原生支持时走原生，否则退回通用订阅。</td></tr>
           </tbody></table></div></details>
-        <details class="api-group" open><summary>方法 <span class="api-count">15</span></summary>
+        <details class="api-group" open><summary>方法 <span class="api-count">13</span></summary>
           <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
-            <tr id="api-CapSession-method-onBundle-1"><td><a href="#api-CapSession-method-onBundle-1"><code>public void onBundle(PersistableBundle bundle)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-call-1"><td><a href="#api-CapSession-method-call-1"><code>public CapResponse call(String domain, String subdomain, String action, String... data)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-call-2"><td><a href="#api-CapSession-method-call-2"><code>public CapResponse call(String domain, String subdomain, String action, List&lt;String&gt; data, List&lt;String&gt; interact, long timeoutMs)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-call-3"><td><a href="#api-CapSession-method-call-3"><code>public CapResponse call(String domain, String subdomain, String action, List&lt;String&gt; data, PersistableBundle extra)</code></a></td><td>extra 里的键和 CAP_TIMEOUT 写在同一份 PersistableBundle。</td></tr>
             <tr id="api-CapSession-method-call-4"><td><a href="#api-CapSession-method-call-4"><code>public CapResponse call(String domain, String subdomain, String action, List&lt;String&gt; data, List&lt;String&gt; interact, long timeoutMs, PersistableBundle extra)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-            <tr id="api-CapSession-method-callAsync-1"><td><a href="#api-CapSession-method-callAsync-1"><code>public void callAsync(String domain, String subdomain, String action, List&lt;String&gt; data, final CapSignalListener listener)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
+            <tr id="api-CapSession-method-callAsync-1"><td><a href="#api-CapSession-method-callAsync-1"><code>public void callAsync(String domain, String subdomain, String action, List&lt;String&gt; data, final CapSignalListener listener)</code></a></td><td>结果回到主线程。value 固定是 null，信号名取 bundle 的 action。</td></tr>
             <tr id="api-CapSession-method-readSignals-1"><td><a href="#api-CapSession-method-readSignals-1"><code>public CapResponse readSignals(String... names)</code></a></td><td>carsettings / commonLogic / getSignalsValue。</td></tr>
             <tr id="api-CapSession-method-readSignals-2"><td><a href="#api-CapSession-method-readSignals-2"><code>public CapResponse readSignals(List&lt;String&gt; names)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-readBulk-1"><td><a href="#api-CapSession-method-readBulk-1"><code>public CapResponse readBulk()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
@@ -1579,11 +1556,8 @@ public void onMapMatchInfoUpdated(String json) {
             <tr id="api-CapSession-method-unsubscribe-1"><td><a href="#api-CapSession-method-unsubscribe-1"><code>public void unsubscribe(String signal, int type, CapSignalListener listener)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-status-1"><td><a href="#api-CapSession-method-status-1"><code>public VehicleStatus status()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-control-1"><td><a href="#api-CapSession-method-control-1"><code>public VehicleControl control()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-            <tr id="api-CapSession-method-run-1"><td><a href="#api-CapSession-method-run-1"><code>public void run()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
           </tbody></table></div></details>
-        <div class="api-nested" id="api-CapSession-Sub"><h5><code>CapSession.Sub</code> <span class="api-kind">嵌套 class</span></h5>
-          <p class="api-desc"><span class="api-muted">源码未附注释。</span></p>
-        </div>
+        
       </article>
       <article class="api-class" id="api-CapSignalListener" data-api-class="CapSignalListener">
         <h4><code>CapSignalListener</code> <span class="api-kind">interface</span></h4>
@@ -2162,19 +2136,19 @@ public void onMapMatchInfoUpdated(String json) {
         <details class="api-group" open><summary>方法 <span class="api-count">15</span></summary>
           <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
             <tr id="api-GuidanceBinder-Callback-method-onUpdateGuidanceStatus-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateGuidanceStatus-1"><code>default void onUpdateGuidanceStatus(int status)</code></a></td><td>0 导航开始，1 导航结束，2 重算成功。</td></tr>
-            <tr id="api-GuidanceBinder-Callback-method-onUpdateLaneInfo-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateLaneInfo-1"><code>default void onUpdateLaneInfo(boolean visible, String lane)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-            <tr id="api-GuidanceBinder-Callback-method-onUpdateRoadName-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateRoadName-1"><code>default void onUpdateRoadName(String road)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-            <tr id="api-GuidanceBinder-Callback-method-onUpdateTurnInfo-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateTurnInfo-1"><code>default void onUpdateTurnInfo(int a, int b, int c, String primary, String secondary, int d, int e)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
+            <tr id="api-GuidanceBinder-Callback-method-onUpdateLaneInfo-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateLaneInfo-1"><code>default void onUpdateLaneInfo(boolean visible, String lane)</code></a></td><td>事务 2。协议记录服务端不派发。</td></tr>
+            <tr id="api-GuidanceBinder-Callback-method-onUpdateRoadName-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateRoadName-1"><code>default void onUpdateRoadName(String road)</code></a></td><td>事务 3。协议记录服务端不派发。</td></tr>
+            <tr id="api-GuidanceBinder-Callback-method-onUpdateTurnInfo-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateTurnInfo-1"><code>default void onUpdateTurnInfo(int a, int b, int c, String primary, String secondary, int d, int e)</code></a></td><td>事务 4。协议记录服务端不派发。</td></tr>
             <tr id="api-GuidanceBinder-Callback-method-onUpdateRemainingInfo-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateRemainingInfo-1"><code>default void onUpdateRemainingInfo(int first, int second, float third)</code></a></td><td>服务端不派发。</td></tr>
-            <tr id="api-GuidanceBinder-Callback-method-onUpdateRoadSpeedLimit-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateRoadSpeedLimit-1"><code>default void onUpdateRoadSpeedLimit(int limit)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
+            <tr id="api-GuidanceBinder-Callback-method-onUpdateRoadSpeedLimit-1"><td><a href="#api-GuidanceBinder-Callback-method-onUpdateRoadSpeedLimit-1"><code>default void onUpdateRoadSpeedLimit(int limit)</code></a></td><td>事务 6。协议记录服务端不派发。限速读事务 11。</td></tr>
             <tr id="api-GuidanceBinder-Callback-method-onNaviStart-1"><td><a href="#api-GuidanceBinder-Callback-method-onNaviStart-1"><code>default void onNaviStart(String destinationName)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-            <tr id="api-GuidanceBinder-Callback-method-onNaviResume-1"><td><a href="#api-GuidanceBinder-Callback-method-onNaviResume-1"><code>default void onNaviResume()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
+            <tr id="api-GuidanceBinder-Callback-method-onNaviResume-1"><td><a href="#api-GuidanceBinder-Callback-method-onNaviResume-1"><code>default void onNaviResume()</code></a></td><td>事务 8。协议记录服务端不派发。</td></tr>
             <tr id="api-GuidanceBinder-Callback-method-onNaviEnd-1"><td><a href="#api-GuidanceBinder-Callback-method-onNaviEnd-1"><code>default void onNaviEnd(boolean arriving)</code></a></td><td>arriving 是是否处于到达模式。</td></tr>
             <tr id="api-GuidanceBinder-Callback-method-onRemainInfoUpdated-1"><td><a href="#api-GuidanceBinder-Callback-method-onRemainInfoUpdated-1"><code>default void onRemainInfoUpdated(String json, float carProgress)</code></a></td><td>json 是 MCRemainInfo，米和秒。</td></tr>
             <tr id="api-GuidanceBinder-Callback-method-onMapMatchInfoUpdated-1"><td><a href="#api-GuidanceBinder-Callback-method-onMapMatchInfoUpdated-1"><code>default void onMapMatchInfoUpdated(String json)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-GuidanceBinder-Callback-method-onChangeRouteUpdated-1"><td><a href="#api-GuidanceBinder-Callback-method-onChangeRouteUpdated-1"><code>default void onChangeRouteUpdated(int type)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-GuidanceBinder-Callback-method-onRefreshRouteUpdated-1"><td><a href="#api-GuidanceBinder-Callback-method-onRefreshRouteUpdated-1"><code>default void onRefreshRouteUpdated(int status, int routeId, String extra)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-            <tr id="api-GuidanceBinder-Callback-method-onForwardCamerasUpdated-1"><td><a href="#api-GuidanceBinder-Callback-method-onForwardCamerasUpdated-1"><code>default void onForwardCamerasUpdated(String json)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
+            <tr id="api-GuidanceBinder-Callback-method-onForwardCamerasUpdated-1"><td><a href="#api-GuidanceBinder-Callback-method-onForwardCamerasUpdated-1"><code>default void onForwardCamerasUpdated(String json)</code></a></td><td>事务 14。协议记录服务端不派发，也不是摄像头画面。</td></tr>
             <tr id="api-GuidanceBinder-Callback-method-onWayPointArrived-1"><td><a href="#api-GuidanceBinder-Callback-method-onWayPointArrived-1"><code>default void onWayPointArrived(int index)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
           </tbody></table></div></details>
         </div>
@@ -2417,7 +2391,7 @@ public void onMapMatchInfoUpdated(String json) {
       <article class="api-class" id="api-MapSession" data-api-class="MapSession">
         <h4><code>MapSession</code> <span class="api-kind">class</span></h4>
         <p class="api-desc"><span class="api-muted">源码类注释未给出更多说明。</span></p>
-        <details class="api-group" open><summary>方法 <span class="api-count">29</span></summary>
+        <details class="api-group" open><summary>方法 <span class="api-count">28</span></summary>
           <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
             <tr id="api-MapSession-method-client-1"><td><a href="#api-MapSession-method-client-1"><code>public MapClient client()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-MapSession-method-setClientId-1"><td><a href="#api-MapSession-method-setClientId-1"><code>public void setClientId(String packageName)</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
@@ -2447,23 +2421,9 @@ public void onMapMatchInfoUpdated(String json) {
             <tr id="api-MapSession-method-engineStatus-1"><td><a href="#api-MapSession-method-engineStatus-1"><code>public int engineStatus()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-MapSession-method-anpStatus-1"><td><a href="#api-MapSession-method-anpStatus-1"><code>public ExportBody anpStatus()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-MapSession-method-close-1"><td><a href="#api-MapSession-method-close-1"><code>public void close()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-            <tr id="api-MapSession-method-call-1"><td><a href="#api-MapSession-method-call-1"><code>public T call() throws RemoteException</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
           </tbody></table></div></details>
-        <div class="api-nested" id="api-MapSession-Registrar"><h5><code>MapSession.Registrar</code> <span class="api-kind">嵌套 interface</span></h5>
-          <p class="api-desc"><span class="api-muted">源码未附注释。</span></p>
-        <details class="api-group" open><summary>方法 <span class="api-count">2</span></summary>
-          <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
-            <tr id="api-MapSession-Registrar-method-register-1"><td><a href="#api-MapSession-Registrar-method-register-1"><code>void register(T binder) throws RemoteException</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-            <tr id="api-MapSession-Registrar-method-unregister-1"><td><a href="#api-MapSession-Registrar-method-unregister-1"><code>void unregister(T binder) throws RemoteException</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-          </tbody></table></div></details>
-        </div>
-        <div class="api-nested" id="api-MapSession-Remote"><h5><code>MapSession.Remote</code> <span class="api-kind">嵌套 interface</span></h5>
-          <p class="api-desc"><span class="api-muted">源码未附注释。</span></p>
-        <details class="api-group" open><summary>方法 <span class="api-count">1</span></summary>
-          <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
-            <tr id="api-MapSession-Remote-method-run-1"><td><a href="#api-MapSession-Remote-method-run-1"><code>T run() throws RemoteException</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
-          </tbody></table></div></details>
-        </div>
+        
+        
       </article>
       <article class="api-class" id="api-MapStatusBinder" data-api-class="MapStatusBinder">
         <h4><code>MapStatusBinder</code> <span class="api-kind">class</span></h4>
@@ -2752,7 +2712,7 @@ public void onMapMatchInfoUpdated(String json) {
       </details>
       <details class="faq">
         <summary>为什么订阅了没有回调？</summary>
-        <div class="faq-body"><p>服务端只在值变化时推送。实车验证期间电量和车速没有变化，因此没有收到回调，不能据此判断订阅无效。另外要确认 <code>type</code> 选择正确，并在退出时按同一组参数反注册。</p></div>
+        <div class="faq-body"><p>服务端只在值变化时推送。实车验证期间电量和车速没有变化，因此没有收到回调，不能据此判断订阅无效。不同信号会分别向车机登记；同一个 <code>signal</code> 和 <code>type</code> 的后续监听共用第一次登记，取消到最后一个才真正 <code>unSubscribe</code>。退出时按同一组参数反注册。</p></div>
       </details>
       <details class="faq">
         <summary>剩余距离有两个来源，该用哪个？</summary>

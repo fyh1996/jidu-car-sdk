@@ -79,21 +79,33 @@ public final class CapClient {
                               List<String> data, List<String> interact, long timeoutMs,
                               PersistableBundle extra, IBinder listener)
             throws RemoteException {
-        PersistableBundle bundle = timeout(timeoutMs, extra);
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            writeRouter(in, domain, subdomain, action, data, interact);
-            in.writeInt(1);
-            bundle.writeToParcel(in, 0);
-            in.writeStrongBinder(listener);
-            remote.transact(TRANSACTION_INTERACT_ASYNC, in, out, 0);
-            out.readException();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+        final PersistableBundle bundle = timeout(timeoutMs, extra);
+        final String domainRef = domain;
+        final String subdomainRef = subdomain;
+        final String actionRef = action;
+        final List<String> dataRef = data;
+        final List<String> interactRef = interact;
+        final IBinder listenerRef = listener;
+        BinderCalls.await(new Callable<Void>() {
+            @Override
+            public Void call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    writeRouter(in, domainRef, subdomainRef, actionRef, dataRef, interactRef);
+                    in.writeInt(1);
+                    bundle.writeToParcel(in, 0);
+                    in.writeStrongBinder(listenerRef);
+                    remote.transact(TRANSACTION_INTERACT_ASYNC, in, out, 0);
+                    out.readException();
+                    return null;
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "interactAsync(" + action + ")", timeoutMs);
     }
 
     public void subscribe(String signal, int type, IBinder listener) throws RemoteException {
@@ -104,43 +116,57 @@ public final class CapClient {
         signalCall(TRANSACTION_UNSUBSCRIBE, signal, type, listener);
     }
 
-    public void subscribeSticky(String signal, int type, PersistableBundle extra, IBinder listener)
-            throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeString(signal);
-            in.writeInt(type);
-            if (extra == null) {
-                in.writeInt(0);
-            } else {
-                in.writeInt(1);
-                extra.writeToParcel(in, 0);
+    public void subscribeSticky(final String signal, final int type, final PersistableBundle extra,
+                                final IBinder listener) throws RemoteException {
+        BinderCalls.await(new Callable<Void>() {
+            @Override
+            public Void call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeString(signal);
+                    in.writeInt(type);
+                    if (extra == null) {
+                        in.writeInt(0);
+                    } else {
+                        in.writeInt(1);
+                        extra.writeToParcel(in, 0);
+                    }
+                    in.writeStrongBinder(listener);
+                    remote.transact(TRANSACTION_SUBSCRIBE_STICKY, in, out, 0);
+                    out.readException();
+                    return null;
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
             }
-            in.writeStrongBinder(listener);
-            remote.transact(TRANSACTION_SUBSCRIBE_STICKY, in, out, 0);
-            out.readException();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+        }, "subscribeSticky(" + signal + ")", DEFAULT_TIMEOUT_MS);
     }
 
-    private void signalCall(int code, String signal, int type, IBinder listener) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeString(signal);
-            in.writeInt(type);
-            in.writeStrongBinder(listener);
-            remote.transact(code, in, out, 0);
-            out.readException();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private void signalCall(final int code, final String signal, final int type, final IBinder listener)
+            throws RemoteException {
+        final String operation = code == TRANSACTION_UNSUBSCRIBE ? "unsubscribe" : "subscribe";
+        BinderCalls.await(new Callable<Void>() {
+            @Override
+            public Void call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeString(signal);
+                    in.writeInt(type);
+                    in.writeStrongBinder(listener);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return null;
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, operation + "(" + signal + ")", DEFAULT_TIMEOUT_MS);
     }
 
     /** 超时和设置附带的 page_name 等键写在同一份 PersistableBundle 里。 */

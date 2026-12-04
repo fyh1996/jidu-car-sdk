@@ -4,6 +4,10 @@ import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import com.jidu.carsdk.BinderCalls;
+
+import java.util.concurrent.Callable;
+
 /** IMapBinder。查询返回空串表示引擎还没有这份数据，不要当 JSON 解析。 */
 public final class MapClient {
     public static final String DESCRIPTOR = "com.jidu.navi.exportservice.IMapBinder";
@@ -177,138 +181,186 @@ public final class MapClient {
     }
 
     public int getEngineStatus() throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            remote.transact(TRANSACTION_ENGINE, in, out, 0);
-            out.readException();
-            return out.readInt();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+        return BinderCalls.await(new Callable<Integer>() {
+            @Override
+            public Integer call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    remote.transact(TRANSACTION_ENGINE, in, out, 0);
+                    out.readException();
+                    return Integer.valueOf(out.readInt());
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "getEngineStatus", DEFAULT_TIMEOUT_MS).intValue();
     }
 
     public String getAnpStatus() throws RemoteException {
         return transactString(TRANSACTION_ANP);
     }
 
-    private void transactBinder(int code, IBinder binder) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeStrongBinder(binder);
-            remote.transact(code, in, out, 0);
-            out.readException();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private void transactBinder(final int code, final IBinder binder) throws RemoteException {
+        BinderCalls.await(new Callable<Void>() {
+            @Override
+            public Void call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeStrongBinder(binder);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return null;
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 
-    private void transactVoid(int code, String arg) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeString(arg);
-            remote.transact(code, in, out, 0);
-            out.readException();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private void transactVoid(final int code, final String arg) throws RemoteException {
+        BinderCalls.await(new Callable<Void>() {
+            @Override
+            public Void call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeString(arg);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return null;
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 
-    private void transactVoid(int code, int arg) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeInt(arg);
-            remote.transact(code, in, out, 0);
-            out.readException();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private void transactVoid(final int code, final int arg) throws RemoteException {
+        BinderCalls.await(new Callable<Void>() {
+            @Override
+            public Void call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeInt(arg);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return null;
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 
-    private String transactString(int code) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            remote.transact(code, in, out, 0);
-            out.readException();
-            return out.readString();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private String transactString(final int code) throws RemoteException {
+        return BinderCalls.await(new Callable<String>() {
+            @Override
+            public String call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return out.readString();
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 
-    private String transactString(int code, int arg) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeInt(arg);
-            remote.transact(code, in, out, 0);
-            out.readException();
-            return out.readString();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private String transactString(final int code, final int arg) throws RemoteException {
+        return BinderCalls.await(new Callable<String>() {
+            @Override
+            public String call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeInt(arg);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return out.readString();
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 
-    private String transactString(int code, int arg, String text) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeInt(arg);
-            in.writeString(text);
-            remote.transact(code, in, out, 0);
-            out.readException();
-            return out.readString();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private String transactString(final int code, final int arg, final String text) throws RemoteException {
+        return BinderCalls.await(new Callable<String>() {
+            @Override
+            public String call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeInt(arg);
+                    in.writeString(text);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return out.readString();
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 
-    private String transactString(int code, String first, String second) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeString(first);
-            in.writeString(second);
-            remote.transact(code, in, out, 0);
-            out.readException();
-            return out.readString();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private String transactString(final int code, final String first, final String second) throws RemoteException {
+        return BinderCalls.await(new Callable<String>() {
+            @Override
+            public String call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeString(first);
+                    in.writeString(second);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return out.readString();
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 
-    private String transactString(int code, String arg) throws RemoteException {
-        Parcel in = Parcel.obtain();
-        Parcel out = Parcel.obtain();
-        try {
-            in.writeInterfaceToken(DESCRIPTOR);
-            in.writeString(arg);
-            remote.transact(code, in, out, 0);
-            out.readException();
-            return out.readString();
-        } finally {
-            out.recycle();
-            in.recycle();
-        }
+    private String transactString(final int code, final String arg) throws RemoteException {
+        return BinderCalls.await(new Callable<String>() {
+            @Override
+            public String call() throws RemoteException {
+                Parcel in = Parcel.obtain();
+                Parcel out = Parcel.obtain();
+                try {
+                    in.writeInterfaceToken(DESCRIPTOR);
+                    in.writeString(arg);
+                    remote.transact(code, in, out, 0);
+                    out.readException();
+                    return out.readString();
+                } finally {
+                    out.recycle();
+                    in.recycle();
+                }
+            }
+        }, "map:" + code, DEFAULT_TIMEOUT_MS);
     }
 }

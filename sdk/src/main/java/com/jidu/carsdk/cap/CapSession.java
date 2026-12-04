@@ -101,6 +101,9 @@ public final class CapSession {
                             });
                         }
                     }));
+        } catch (JiduTimeoutException e) {
+            throw new JiduCallException(JiduCallException.TIMEOUT,
+                    domain + "/" + subdomain + "/" + action, e);
         } catch (RemoteException e) {
             throw new JiduCallException(JiduCallException.BINDER_FAILURE,
                     domain + "/" + subdomain + "/" + action, e);
@@ -193,6 +196,9 @@ public final class CapSession {
         if (isFirstAndStillPresent(signal, type, sub)) {
             try {
                 client.subscribe(signal, type, binder);
+            } catch (JiduTimeoutException e) {
+                rollback(signal, type, sub);
+                throw new JiduCallException(JiduCallException.TIMEOUT, "subscribe " + signal, e);
             } catch (RemoteException e) {
                 rollback(signal, type, sub);
                 throw new JiduCallException(JiduCallException.BINDER_FAILURE, "subscribe " + signal, e);
@@ -213,6 +219,9 @@ public final class CapSession {
         if (isFirstAndStillPresent(signal, type, sub)) {
             try {
                 client.subscribeSticky(signal, type, extra, binder);
+            } catch (JiduTimeoutException e) {
+                rollback(signal, type, sub);
+                throw new JiduCallException(JiduCallException.TIMEOUT, "subscribeSticky " + signal, e);
             } catch (RemoteException e) {
                 rollback(signal, type, sub);
                 throw new JiduCallException(JiduCallException.BINDER_FAILURE, "subscribeSticky " + signal, e);
@@ -234,6 +243,8 @@ public final class CapSession {
         if (shouldUnsubscribe) {
             try {
                 client.unsubscribe(signal, type, binder);
+            } catch (JiduTimeoutException e) {
+                throw new JiduCallException(JiduCallException.TIMEOUT, "unsubscribe " + signal, e);
             } catch (RemoteException e) {
                 throw new JiduCallException(JiduCallException.BINDER_FAILURE, "unsubscribe " + signal, e);
             }
@@ -300,19 +311,42 @@ public final class CapSession {
         return false;
     }
 
-    /** 刚加入的这一条是否仍是该 signal+type 的唯一订阅。 */
+    /**
+     * 刚加入的这一条是否仍是该 signal+type 的第一条。
+     * 别的信号不影响这次判断；候选已被摘掉时返回 false。
+     */
     private boolean isFirstAndStillPresent(String signal, int type, Sub candidate) {
         synchronized (subs) {
-            if (subs.get(0) != candidate) {
-                return false;
-            }
-            for (Sub sub : subs) {
-                if (sub != candidate && sub.signal.equals(signal) && sub.type == type) {
-                    return false;
+            List<String> signals = new ArrayList<String>(subs.size());
+            List<Integer> types = new ArrayList<Integer>(subs.size());
+            int index = -1;
+            for (int i = 0; i < subs.size(); i++) {
+                Sub sub = subs.get(i);
+                signals.add(sub.signal);
+                types.add(Integer.valueOf(sub.type));
+                if (sub == candidate) {
+                    index = i;
                 }
             }
-            return true;
+            return isFirstOf(signals, types, index);
         }
+    }
+
+    /** index 这一条是不是同 signal+type 里的第一条。越界表示这条已经不在列表里。 */
+    static boolean isFirstOf(List<String> signals, List<Integer> types, int index) {
+        if (signals == null || types == null || index < 0
+                || index >= signals.size() || index >= types.size()) {
+            return false;
+        }
+        String signal = signals.get(index);
+        int type = types.get(index).intValue();
+        for (int i = 0; i < signals.size() && i < types.size(); i++) {
+            Integer itemType = types.get(i);
+            if (signal.equals(signals.get(i)) && itemType != null && itemType.intValue() == type) {
+                return i == index;
+            }
+        }
+        return false;
     }
 
     private void rollback(String signal, int type, Sub candidate) {

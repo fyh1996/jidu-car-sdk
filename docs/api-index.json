@@ -2,12 +2,12 @@
   "project": "jidu-car-sdk",
   "repository": "https://gitee.com/Fyh1996/jidu-car-sdk",
   "document": "index.html",
-  "generated": "2026-12-03",
+  "generated": "2026-12-04",
   "source_root": "sdk/src/main/java/com/jidu/carsdk",
   "counts": {
-    "classes": 82,
+    "classes": 79,
     "fields": 447,
-    "methods": 275
+    "methods": 268
   },
   "classes": [
     {
@@ -29,12 +29,6 @@
         }
       ],
       "methods": [
-        {
-          "name": "newThread",
-          "signature": "public Thread newThread(Runnable r)",
-          "description": "",
-          "anchor": "api-BinderCalls-method-newThread-1"
-        },
         {
           "name": "await",
           "signature": "public static <T> T await(final Callable<T> call, String operation, long timeoutMs) throws RemoteException",
@@ -539,12 +533,6 @@
       ],
       "methods": [
         {
-          "name": "onBundle",
-          "signature": "public void onBundle(PersistableBundle bundle)",
-          "description": "",
-          "anchor": "api-CapSession-method-onBundle-1"
-        },
-        {
           "name": "call",
           "signature": "public CapResponse call(String domain, String subdomain, String action, String... data)",
           "description": "",
@@ -571,7 +559,7 @@
         {
           "name": "callAsync",
           "signature": "public void callAsync(String domain, String subdomain, String action, List<String> data, final CapSignalListener listener)",
-          "description": "",
+          "description": "结果回到主线程。value 固定是 null，信号名取 bundle 的 action。",
           "anchor": "api-CapSession-method-callAsync-1"
         },
         {
@@ -621,25 +609,8 @@
           "signature": "public VehicleControl control()",
           "description": "",
           "anchor": "api-CapSession-method-control-1"
-        },
-        {
-          "name": "run",
-          "signature": "public void run()",
-          "description": "",
-          "anchor": "api-CapSession-method-run-1"
         }
       ]
-    },
-    {
-      "package": "com.jidu.carsdk.cap",
-      "name": "Sub",
-      "full_name": "CapSession.Sub",
-      "kind": "class",
-      "nested": true,
-      "anchor": "api-CapSession-Sub",
-      "description": "",
-      "fields": [],
-      "methods": []
     },
     {
       "package": "com.jidu.carsdk.cap",
@@ -3767,19 +3738,19 @@
         {
           "name": "onUpdateLaneInfo",
           "signature": "default void onUpdateLaneInfo(boolean visible, String lane)",
-          "description": "",
+          "description": "事务 2。协议记录服务端不派发。",
           "anchor": "api-GuidanceBinder-Callback-method-onUpdateLaneInfo-1"
         },
         {
           "name": "onUpdateRoadName",
           "signature": "default void onUpdateRoadName(String road)",
-          "description": "",
+          "description": "事务 3。协议记录服务端不派发。",
           "anchor": "api-GuidanceBinder-Callback-method-onUpdateRoadName-1"
         },
         {
           "name": "onUpdateTurnInfo",
           "signature": "default void onUpdateTurnInfo(int a, int b, int c, String primary, String secondary, int d, int e)",
-          "description": "",
+          "description": "事务 4。协议记录服务端不派发。",
           "anchor": "api-GuidanceBinder-Callback-method-onUpdateTurnInfo-1"
         },
         {
@@ -3791,7 +3762,7 @@
         {
           "name": "onUpdateRoadSpeedLimit",
           "signature": "default void onUpdateRoadSpeedLimit(int limit)",
-          "description": "",
+          "description": "事务 6。协议记录服务端不派发。限速读事务 11。",
           "anchor": "api-GuidanceBinder-Callback-method-onUpdateRoadSpeedLimit-1"
         },
         {
@@ -3803,7 +3774,7 @@
         {
           "name": "onNaviResume",
           "signature": "default void onNaviResume()",
-          "description": "",
+          "description": "事务 8。协议记录服务端不派发。",
           "anchor": "api-GuidanceBinder-Callback-method-onNaviResume-1"
         },
         {
@@ -3839,7 +3810,7 @@
         {
           "name": "onForwardCamerasUpdated",
           "signature": "default void onForwardCamerasUpdated(String json)",
-          "description": "",
+          "description": "事务 14。协议记录服务端不派发，也不是摄像头画面。",
           "anchor": "api-GuidanceBinder-Callback-method-onForwardCamerasUpdated-1"
         },
         {
@@ -5264,54 +5235,6 @@
           "signature": "public void close()",
           "description": "",
           "anchor": "api-MapSession-method-close-1"
-        },
-        {
-          "name": "call",
-          "signature": "public T call() throws RemoteException",
-          "description": "",
-          "anchor": "api-MapSession-method-call-1"
-        }
-      ]
-    },
-    {
-      "package": "com.jidu.carsdk.map",
-      "name": "Registrar",
-      "full_name": "MapSession.Registrar",
-      "kind": "interface",
-      "nested": true,
-      "anchor": "api-MapSession-Registrar",
-      "description": "",
-      "fields": [],
-      "methods": [
-        {
-          "name": "register",
-          "signature": "void register(T binder) throws RemoteException",
-          "description": "",
-          "anchor": "api-MapSession-Registrar-method-register-1"
-        },
-        {
-          "name": "unregister",
-          "signature": "void unregister(T binder) throws RemoteException",
-          "description": "",
-          "anchor": "api-MapSession-Registrar-method-unregister-1"
-        }
-      ]
-    },
-    {
-      "package": "com.jidu.carsdk.map",
-      "name": "Remote",
-      "full_name": "MapSession.Remote",
-      "kind": "interface",
-      "nested": true,
-      "anchor": "api-MapSession-Remote",
-      "description": "",
-      "fields": [],
-      "methods": [
-        {
-          "name": "run",
-          "signature": "T run() throws RemoteException",
-          "description": "",
-          "anchor": "api-MapSession-Remote-method-run-1"
         }
       ]
     },

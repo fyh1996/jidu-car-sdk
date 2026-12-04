@@ -2,7 +2,7 @@
 
 > 极越车机 Android SDK。包含 CAP 车况控车与地图导航两套 Binder 客户端、会话封装、模型类与常量。
 > 仓库：https://gitee.com/Fyh1996/jidu-car-sdk
-> 版本：main，生成于 2026-12-03。
+> 版本：1.0.0（main），更新于 2026-12-04。
 
 ## 阅读顺序
 
@@ -14,7 +14,7 @@
 - 完整 API 参考：index.html#api-reference
 - AI 上下文 / 术语表 / 调用约定：index.html#ai-context / #ai-glossary / #ai-conventions
 - 可靠性机制（主线程检查 / 硬超时 / 连接状态机 / 错误分类 / 订阅一致性）：index.html#reliability
-- 前向测速摄像头（电子眼）：index.html#map-forward-camera
+- 声明了但服务端不调用的导航回调（含前向测速摄像头）：index.html#map-unused-callbacks
 - 常见问题：index.html#faq
 
 ## 关键约定
@@ -29,11 +29,11 @@
 
 ## 机器可读 API 清单
 
-- api-index.json：全部 82 个类/嵌套类、447 个公开字段、275 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
+- api-index.json：全部 79 个类/嵌套类、447 个公开字段、268 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
 
 ## 类索引
 
-- `BinderCalls` — 字段 1 / 方法 2 — index.html#api-BinderCalls
+- `BinderCalls` — 字段 1 / 方法 1 — index.html#api-BinderCalls
 - `CapAsyncBinder` — 字段 1 / 方法 3 — index.html#api-CapAsyncBinder
 - `CapAsyncBinder.Callback` — 字段 0 / 方法 1 — index.html#api-CapAsyncBinder-Callback
 - `CapClient` — 字段 7 / 方法 8 — index.html#api-CapClient
@@ -42,8 +42,7 @@
 - `CapResponse` — 字段 5 / 方法 15 — index.html#api-CapResponse
 - `CapResponse.SignalError` — 字段 2 / 方法 1 — index.html#api-CapResponse-SignalError
 - `CapResponse.SignalTime` — 字段 2 / 方法 1 — index.html#api-CapResponse-SignalTime
-- `CapSession` — 字段 3 / 方法 15 — index.html#api-CapSession
-- `CapSession.Sub` — 字段 0 / 方法 0 — index.html#api-CapSession-Sub
+- `CapSession` — 字段 3 / 方法 13 — index.html#api-CapSession
 - `CapSignalListener` — 字段 0 / 方法 1 — index.html#api-CapSignalListener
 - `SignalNames` — 字段 67 / 方法 0 — index.html#api-SignalNames
 - `SignalValues` — 字段 0 / 方法 0 — index.html#api-SignalValues
@@ -94,9 +93,7 @@
 - `MapMatch` — 字段 36 / 方法 1 — index.html#api-MapMatch
 - `MapMatch.TunnelAhead` — 字段 3 / 方法 0 — index.html#api-MapMatch-TunnelAhead
 - `MapMatch.TunnelState` — 字段 4 / 方法 0 — index.html#api-MapMatch-TunnelState
-- `MapSession` — 字段 0 / 方法 29 — index.html#api-MapSession
-- `MapSession.Registrar` — 字段 0 / 方法 2 — index.html#api-MapSession-Registrar
-- `MapSession.Remote` — 字段 0 / 方法 1 — index.html#api-MapSession-Remote
+- `MapSession` — 字段 0 / 方法 28 — index.html#api-MapSession
 - `MapStatusBinder` — 字段 1 / 方法 3 — index.html#api-MapStatusBinder
 - `MapStatusBinder.Callback` — 字段 0 / 方法 3 — index.html#api-MapStatusBinder-Callback
 - `MapVersion` — 字段 13 / 方法 5 — index.html#api-MapVersion

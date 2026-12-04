@@ -2,13 +2,11 @@ package com.jidu.carsdk.map;
 
 import android.os.RemoteException;
 
-import com.jidu.carsdk.BinderCalls;
 import com.jidu.carsdk.JiduCallException;
 import com.jidu.carsdk.JiduTimeoutException;
 import com.jidu.carsdk.SdkChecks;
 
 import java.util.List;
-import java.util.concurrent.Callable;
 
 /**
  * 已绑定的 MapService。查询会等待地图进程返回，不要在主线程调用。
@@ -38,14 +36,15 @@ public final class MapSession {
         try {
             client.setClientId(packageName);
         } catch (RemoteException e) {
-            throw new JiduCallException(JiduCallException.BINDER_FAILURE, "setClientId", e);
+            throw failure("setClientId", e);
         }
     }
 
     public void setGuidanceListener(GuidanceBinder.Callback callback) {
         checkOpen();
         final GuidanceBinder next = callback == null ? null : new GuidanceBinder(callback);
-        swap(guidance, next, new Registrar<GuidanceBinder>() {
+        final GuidanceBinder previous = guidance;
+        swap(previous, next, new Registrar<GuidanceBinder>() {
             @Override
             public void register(GuidanceBinder binder) throws RemoteException {
                 client.registerGuidance(binder);
@@ -55,8 +54,12 @@ public final class MapSession {
             public void unregister(GuidanceBinder binder) throws RemoteException {
                 client.unregisterGuidance(binder);
             }
-        }, "guidance");
-        guidance = next;
+        }, "guidance", new Slot<GuidanceBinder>() {
+            @Override
+            public void set(GuidanceBinder value) {
+                guidance = value;
+            }
+        });
     }
 
     public void setPositionListener(PositionBinder.Callback callback) {
@@ -72,8 +75,12 @@ public final class MapSession {
             public void unregister(PositionBinder binder) throws RemoteException {
                 client.unregisterPosition(binder);
             }
-        }, "position");
-        position = next;
+        }, "position", new Slot<PositionBinder>() {
+            @Override
+            public void set(PositionBinder value) {
+                position = value;
+            }
+        });
     }
 
     public void setAbilityListener(MapAbilityBinder.Callback callback) {
@@ -89,8 +96,12 @@ public final class MapSession {
             public void unregister(MapAbilityBinder binder) throws RemoteException {
                 client.unregisterAbility(binder);
             }
-        }, "ability");
-        ability = next;
+        }, "ability", new Slot<MapAbilityBinder>() {
+            @Override
+            public void set(MapAbilityBinder value) {
+                ability = value;
+            }
+        });
     }
 
     public void setStatusListener(MapStatusBinder.Callback callback) {
@@ -106,8 +117,12 @@ public final class MapSession {
             public void unregister(MapStatusBinder binder) throws RemoteException {
                 client.unregisterStatus(binder);
             }
-        }, "status");
-        status = next;
+        }, "status", new Slot<MapStatusBinder>() {
+            @Override
+            public void set(MapStatusBinder value) {
+                status = value;
+            }
+        });
     }
 
     public void setRouteListener(RouteStatusBinder.Callback callback) {
@@ -123,8 +138,12 @@ public final class MapSession {
             public void unregister(RouteStatusBinder binder) throws RemoteException {
                 client.unregisterRoute(binder);
             }
-        }, "route");
-        route = next;
+        }, "route", new Slot<RouteStatusBinder>() {
+            @Override
+            public void set(RouteStatusBinder value) {
+                route = value;
+            }
+        });
     }
 
     public void setEngineListener(EngineStatusBinder.Callback callback) {
@@ -140,8 +159,12 @@ public final class MapSession {
             public void unregister(EngineStatusBinder binder) throws RemoteException {
                 client.unregisterEngine(binder);
             }
-        }, "engine");
-        engine = next;
+        }, "engine", new Slot<EngineStatusBinder>() {
+            @Override
+            public void set(EngineStatusBinder value) {
+                engine = value;
+            }
+        });
     }
 
     public ExportBody lastLocation() {
@@ -209,7 +232,7 @@ public final class MapSession {
         try {
             client.selectRoute(index);
         } catch (RemoteException e) {
-            throw new JiduCallException(JiduCallException.BINDER_FAILURE, "selectRoute", e);
+            throw failure("selectRoute", e);
         }
     }
 
@@ -304,7 +327,7 @@ public final class MapSession {
         try {
             return client.getEngineStatus();
         } catch (RemoteException e) {
-            throw new JiduCallException(JiduCallException.BINDER_FAILURE, "getEngineStatus", e);
+            throw failure("getEngineStatus", e);
         }
     }
 
@@ -336,24 +359,53 @@ public final class MapSession {
         engine = null;
     }
 
-    /** 先注册新监听，成功后再由调用方替换字段；失败时旧监听仍然有效。 */
-    private <T> void swap(T previous, T next, Registrar<T> registrar, String name) {
-        try {
-            if (next != null) {
-                registrar.register(next);
-            }
+    /**
+     * 替换监听：先注册新的，成功后再把字段指过去，最后注销旧的。
+     * 注册失败时字段不动。传 null 是清空，先注销再把字段置空，注销失败时旧监听还在。
+     */
+    private <T> void swap(T previous, T next, Registrar<T> registrar, String name, Slot<T> slot) {
+        if (next == null) {
             if (previous != null) {
-                registrar.unregister(previous);
+                try {
+                    registrar.unregister(previous);
+                } catch (RemoteException e) {
+                    throw failure(name, e);
+                }
             }
-        } catch (RemoteException e) {
-            throw new JiduCallException(JiduCallException.BINDER_FAILURE, name, e);
+            slot.set(null);
+            return;
         }
+        try {
+            registrar.register(next);
+        } catch (RemoteException e) {
+            throw failure(name, e);
+        }
+        slot.set(next);
+        if (previous == null) {
+            return;
+        }
+        try {
+            registrar.unregister(previous);
+        } catch (RemoteException e) {
+            throw failure(name, e);
+        }
+    }
+
+    private static JiduCallException failure(String name, RemoteException error) {
+        if (error instanceof JiduTimeoutException) {
+            return new JiduCallException(JiduCallException.TIMEOUT, name, error);
+        }
+        return new JiduCallException(JiduCallException.BINDER_FAILURE, name, error);
     }
 
     private interface Registrar<T> {
         void register(T binder) throws RemoteException;
 
         void unregister(T binder) throws RemoteException;
+    }
+
+    private interface Slot<T> {
+        void set(T value);
     }
 
     private void quiet(GuidanceBinder binder) {
@@ -426,16 +478,9 @@ public final class MapSession {
         checkOpen();
         SdkChecks.assertNotMainThread("MapSession." + name);
         try {
-            return BinderCalls.await(new Callable<T>() {
-                @Override
-                public T call() throws RemoteException {
-                    return remote.run();
-                }
-            }, name, MapClient.DEFAULT_TIMEOUT_MS);
-        } catch (JiduTimeoutException e) {
-            throw new JiduCallException(JiduCallException.TIMEOUT, name, e);
+            return remote.run();
         } catch (RemoteException e) {
-            throw new JiduCallException(JiduCallException.BINDER_FAILURE, name, e);
+            throw failure(name, e);
         }
     }
 
