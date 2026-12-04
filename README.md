@@ -2,6 +2,11 @@
 
 极越车机上的车况、控车和地图导航客户端。协议以 `docs/车况与控车接入.md` 和 `docs/地图导航接入.md` 为准。这是一个 Android library，`minSdk` 30。
 
+- 源码：https://github.com/fyh1996/jidu-car-sdk
+- 文档：https://fyh1996.github.io/jidu-car-sdk/
+
+极越名称、标识和「创造汽车机器人新物种」归上海集度汽车有限公司所有。本仓库是独立的车机接入客户端。
+
 车况走 `com.jidu.capservice`，地图走 `com.jidu.map`。库的 `AndroidManifest` 已经声明 `CAP_SERVICE`、定位权限，以及这两个包的查询。
 
 ## 构建
@@ -35,3 +40,7 @@ export JAVA_HOME=/path/to/jdk-17
 `MapConnection` 显式绑定 `com.jidu.map.voice.service.MapService`。连上之后先 `setClientId(包名)`，再 `setGuidanceListener`。剩余距离的展示文案用 `guidance()`，导航过程中的米和秒在监听器的 `onRemainInfoUpdated`。定位用 `lastPoint()`，终点用 `endPoint()`，途经点用 `wayPoints()`。
 
 查询返回空串时，解析方法给出 null，不要再当 JSON 解析。页面退出时 `unbind`，会话会反注册监听。
+
+## 许可
+
+[Apache License 2.0](LICENSE)。

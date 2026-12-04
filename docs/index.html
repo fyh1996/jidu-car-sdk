@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>jidu-car-sdk 使用文档</title>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
 <meta name="description" content="极越车机 CAP 车况控车与地图导航 Android SDK 的介绍、快速上手与详细 API 参考。">
 <meta name="ai-content" content="structured-api-reference">
 <script type="application/ld+json">
@@ -18,7 +19,7 @@
     "@type": "SoftwareSourceCode",
     "name": "jidu-car-sdk",
     "programmingLanguage": "Java",
-    "codeRepository": "https://gitee.com/Fyh1996/jidu-car-sdk"
+    "codeRepository": "https://github.com/fyh1996/jidu-car-sdk"
   },
   "hasPart": [
     {"@type": "TechArticle", "name": "概览", "url": "#overview"},
@@ -81,13 +82,13 @@
   .navbar {
     position: sticky; top: 0; z-index: 50;
     height: var(--nav-h); display: flex; align-items: center; gap: 18px;
-    padding: 0 24px;
+    width: 100%; max-width: 1560px; margin: 0 auto; padding: 0 26px;
     background: rgba(255,255,255,.95);
     backdrop-filter: saturate(180%) blur(10px);
     border-bottom: 1px solid var(--border);
   }
   .brand { display: flex; align-items: center; gap: 10px; flex: none; }
-  .brand .logo { width: 30px; height: 30px; }
+  .brand .logo { height: 22px; width: auto; display: block; }
   .brand-name { font-size: 16px; font-weight: 700; color: var(--navy); letter-spacing: -.01em; }
   .brand-name small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
   .top-nav { display: flex; align-items: center; gap: 4px; margin-left: 16px; }
@@ -410,13 +411,7 @@
 <header class="navbar">
   <button class="menu-btn" id="menuBtn" aria-label="打开目录" aria-expanded="false">☰</button>
   <a class="brand" href="#overview" aria-label="jidu-car-sdk 文档首页">
-    <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
-      <path d="M6 25h24" stroke="#42b883" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M10 25v-8h16v8" stroke="#42b883" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
-      <path d="M12 17l3-6h6l3 6" stroke="#35495e" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
-      <circle cx="13" cy="26" r="2.4" fill="#35495e"/>
-      <circle cx="23" cy="26" r="2.4" fill="#35495e"/>
-    </svg>
+    <img class="logo" src="brand-logo.png" alt="极越">
     <span class="brand-name">jidu-car-sdk<small>文档</small></span>
   </a>
   <nav class="top-nav" aria-label="主导航">
@@ -432,7 +427,7 @@
     <input id="navSearch" type="search" placeholder="搜索文档" aria-label="搜索文档">
     <kbd>/</kbd>
   </div>
-  <a class="icon-link" href="https://gitee.com/Fyh1996/jidu-car-sdk" target="_blank" rel="noopener" aria-label="Gitee 仓库" title="Gitee 仓库">
+  <a class="icon-link" href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.69c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
   </a>
 </header>
@@ -547,11 +542,11 @@
       <div class="hero">
         <div class="hero-copy">
           <div class="eyebrow">JIDU CAR SDK · 使用文档</div>
-          <h1>把极越车机能力<br>接进你的 App</h1>
+          <h1>创造汽车机器人新物种</h1>
           <p>面向 Android 的轻量客户端库，封装了车机上的 CAP 车况／控车服务与地图导航服务。显式绑定、手写 Binder、回调自动回主线程——不用 AIDL，也不用车厂 SDK。</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#quickstart">快速开始 →</a>
-            <a class="btn btn-ghost" href="https://gitee.com/Fyh1996/jidu-car-sdk" target="_blank" rel="noopener">查看源码</a>
+            <a class="btn btn-ghost" href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener">查看源码</a>
           </div>
         </div>
         <div class="hero-art" aria-hidden="true">
@@ -2731,11 +2726,11 @@ public void onMapMatchInfoUpdated(String json) {
     <section id="resources" class="doc-section">
       <h2>相关资源</h2>
       <div class="resource-grid">
-        <a class="resource" href="https://gitee.com/Fyh1996/jidu-car-sdk" target="_blank" rel="noopener">
-          <div class="r-title">Gitee 仓库 ↗</div>
+        <a class="resource" href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener">
+          <div class="r-title">GitHub 仓库 ↗</div>
           <div class="r-desc">源码、构建脚本与完整提交历史</div>
         </a>
-        <a class="resource" href="https://gitee.com/Fyh1996/jidu-car-sdk/blob/main/README.md" target="_blank" rel="noopener">
+        <a class="resource" href="https://github.com/fyh1996/jidu-car-sdk/blob/main/README.md" target="_blank" rel="noopener">
           <div class="r-title">README.md ↗</div>
           <div class="r-desc">最短构建与调用说明</div>
         </a>
@@ -2762,7 +2757,7 @@ public void onMapMatchInfoUpdated(String json) {
   <aside class="toc" aria-label="本页目录">
     <div class="toc-title">本页目录</div>
     <ul id="tocList"></ul>
-    <a class="toc-edit" href="https://gitee.com/Fyh1996/jidu-car-sdk" target="_blank" rel="noopener">在 Gitee 上查看源码 ↗</a>
+    <a class="toc-edit" href="https://github.com/fyh1996/jidu-car-sdk" target="_blank" rel="noopener">在 GitHub 上查看源码 ↗</a>
   </aside>
 </div>
 

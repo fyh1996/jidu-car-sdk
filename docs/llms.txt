@@ -1,7 +1,7 @@
 # jidu-car-sdk — AI 可读文档索引
 
 > 极越车机 Android SDK。包含 CAP 车况控车与地图导航两套 Binder 客户端、会话封装、模型类与常量。
-> 仓库：https://gitee.com/Fyh1996/jidu-car-sdk
+> 仓库：https://github.com/fyh1996/jidu-car-sdk
 > 版本：1.0.0（main），更新于 2026-12-04。
 
 ## 阅读顺序

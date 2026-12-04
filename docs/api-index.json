@@ -1,6 +1,6 @@
 {
   "project": "jidu-car-sdk",
-  "repository": "https://gitee.com/Fyh1996/jidu-car-sdk",
+  "repository": "https://github.com/fyh1996/jidu-car-sdk",
   "document": "index.html",
   "generated": "2026-12-04",
   "source_root": "sdk/src/main/java/com/jidu/carsdk",
