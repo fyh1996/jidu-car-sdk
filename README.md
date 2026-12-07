@@ -31,7 +31,7 @@ Groovy `settings.gradle` 则在 `repositories` 中增加 `maven { url 'https://j
 
 ```gradle
 dependencies {
-    implementation 'com.github.fyh1996:jidu-car-sdk:2.0.0'
+    implementation 'com.github.fyh1996:jidu-car-sdk:2.1.0'
 }
 ```
 
@@ -83,6 +83,7 @@ export JAVA_HOME=/path/to/jdk-17
 - `session.status()` 按语义动作读电量、续航、门窗、灯光等。取值用返回对象的 `text()` / `number()`。
 - `session.control()` 写车门、儿童锁、车窗、外部灯光和自动远光。布尔开关下发 `"1"` / `"0"`。
 - `session.cameraPhoto()` 获取指定摄像头的一张照片，再下载返回的 JPEG。
+- `session.dvr()` 行车记录仪：CAP 读 U 盘/配置、订阅 DVR 信号，并在 `ROBOCAM` / `la_urgentmedia` 目录只读列举录像文件（与拍照 API 分开）。见 `docs/protocol/行车记录仪接入.md`。
 - `session.subscribe(signal, type, listener)` 登记变化。退出时 `unsubscribe`，再 `unbind`。
 
 读和写都会等到车机返回，不要在主线程调用。回调在主线程，里面不要做耗时工作。`ErrCode` 为 `"0"` 才算成功；批量读时某一路还要看 `ErrJson`。

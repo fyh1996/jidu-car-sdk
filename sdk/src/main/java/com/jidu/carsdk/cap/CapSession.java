@@ -8,6 +8,7 @@ import android.os.RemoteException;
 import com.jidu.carsdk.JiduCallException;
 import com.jidu.carsdk.JiduTimeoutException;
 import com.jidu.carsdk.SdkChecks;
+import com.jidu.carsdk.dvr.DvrAccess;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -40,6 +41,7 @@ public final class CapSession {
         }
     });
     private boolean closed;
+    private DvrAccess dvr;
 
     CapSession(CapClient client) {
         this.client = client;
@@ -264,7 +266,22 @@ public final class CapSession {
         return new CameraPhoto(this);
     }
 
+    /**
+     * 行车记录仪状态与存档列举。同一会话内返回同一 {@link DvrAccess}，便于合并 CAP 订阅。
+     */
+    public DvrAccess dvr() {
+        checkOpen();
+        if (dvr == null) {
+            dvr = new DvrAccess(this);
+        }
+        return dvr;
+    }
+
     void close() {
+        if (dvr != null) {
+            dvr.close();
+            dvr = null;
+        }
         List<Sub> copy;
         synchronized (subs) {
             closed = true;

@@ -3,12 +3,12 @@
   "repository": "https://github.com/fyh1996/jidu-car-sdk",
   "document": "https://fyh1996.github.io/jidu-car-sdk/site/index.html",
   "llms_txt": "https://fyh1996.github.io/jidu-car-sdk/llms.txt",
-  "generated": "2026-12-05",
+  "generated": "2026-12-07",
   "source_root": "sdk/src/main/java/com/jidu/carsdk",
   "counts": {
-    "classes": 176,
-    "fields": 1024,
-    "methods": 697
+    "classes": 186,
+    "fields": 1030,
+    "methods": 715
   },
   "classes": [
     {
@@ -616,6 +616,12 @@
           "signature": "public CameraPhoto cameraPhoto()",
           "description": "获取指定摄像头的一张照片。",
           "anchor": "api-CapSession-method-cameraPhoto-1"
+        },
+        {
+          "name": "dvr",
+          "signature": "public DvrAccess dvr()",
+          "description": "行车记录仪状态与存档列举；同一会话内单例。",
+          "anchor": "api-CapSession-method-dvr-1"
         }
       ]
     },
@@ -3809,6 +3815,277 @@
           "signature": "public final void onNullBinding(ComponentName name)",
           "description": "",
           "anchor": "api-ServiceBinding-method-onNullBinding-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrAccess",
+      "full_name": "DvrAccess",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-DvrAccess",
+      "description": "行车记录仪 CAP 状态与 ROBOCAM 存档列举；经 CapSession.dvr() 获取。",
+      "fields": [],
+      "methods": [
+        {
+          "name": "from",
+          "signature": "public static DvrAccess from(CapSession session)",
+          "description": "",
+          "anchor": "api-DvrAccess-method-from-1"
+        },
+        {
+          "name": "fullConfig",
+          "signature": "public CapResponse fullConfig()",
+          "description": "camera / dvr / getFullConfig",
+          "anchor": "api-DvrAccess-method-fullConfig-1"
+        },
+        {
+          "name": "usbDeviceStateViaDvr",
+          "signature": "public CapResponse usbDeviceStateViaDvr()",
+          "description": "",
+          "anchor": "api-DvrAccess-method-usbDeviceStateViaDvr-1"
+        },
+        {
+          "name": "usbDeviceStateViaProxy",
+          "signature": "public CapResponse usbDeviceStateViaProxy()",
+          "description": "",
+          "anchor": "api-DvrAccess-method-usbDeviceStateViaProxy-1"
+        },
+        {
+          "name": "listArchive",
+          "signature": "public List<DvrArchiveFile> listArchive(DvrArchiveQuery query)",
+          "description": "只读扫描 U 盘 / UFS 录像路径",
+          "anchor": "api-DvrAccess-method-listArchive-1"
+        },
+        {
+          "name": "addListener",
+          "signature": "public void addListener(DvrListener listener)",
+          "description": "",
+          "anchor": "api-DvrAccess-method-addListener-1"
+        },
+        {
+          "name": "removeListener",
+          "signature": "public void removeListener(DvrListener listener)",
+          "description": "",
+          "anchor": "api-DvrAccess-method-removeListener-1"
+        },
+        {
+          "name": "close",
+          "signature": "public void close()",
+          "description": "CapSession 关闭时调用",
+          "anchor": "api-DvrAccess-method-close-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrArchiveFile",
+      "full_name": "DvrArchiveFile",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-DvrArchiveFile",
+      "description": "磁盘上的行车记录仪媒体文件元数据。",
+      "fields": [
+        {
+          "name": "absolutePath",
+          "declaration": "public final String absolutePath",
+          "value": "",
+          "description": "",
+          "anchor": "api-DvrArchiveFile-field-absolutePath",
+          "values": []
+        },
+        {
+          "name": "kind",
+          "declaration": "public final DvrArchiveKind kind",
+          "value": "",
+          "description": "",
+          "anchor": "api-DvrArchiveFile-field-kind",
+          "values": []
+        },
+        {
+          "name": "sizeBytes",
+          "declaration": "public final long sizeBytes",
+          "value": "",
+          "description": "",
+          "anchor": "api-DvrArchiveFile-field-sizeBytes",
+          "values": []
+        }
+      ],
+      "methods": [
+        {
+          "name": "underUsb",
+          "signature": "public boolean underUsb()",
+          "description": "",
+          "anchor": "api-DvrArchiveFile-method-underUsb-1"
+        },
+        {
+          "name": "likelyEncryptedSegment",
+          "signature": "public boolean likelyEncryptedSegment()",
+          "description": "",
+          "anchor": "api-DvrArchiveFile-method-likelyEncryptedSegment-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrArchiveKind",
+      "full_name": "DvrArchiveKind",
+      "kind": "enum",
+      "nested": false,
+      "anchor": "api-DvrArchiveKind",
+      "description": "LOOP / ACCIDENT / ALL",
+      "fields": [],
+      "methods": []
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrArchiveQuery",
+      "full_name": "DvrArchiveQuery",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-DvrArchiveQuery",
+      "description": "列举存档过滤条件。",
+      "fields": [],
+      "methods": [
+        {
+          "name": "builder",
+          "signature": "public static Builder builder()",
+          "description": "",
+          "anchor": "api-DvrArchiveQuery-method-builder-1"
+        },
+        {
+          "name": "defaults",
+          "signature": "public static DvrArchiveQuery defaults()",
+          "description": "",
+          "anchor": "api-DvrArchiveQuery-method-defaults-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrArchiveScanner",
+      "full_name": "DvrArchiveScanner",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-DvrArchiveScanner",
+      "description": "ROBOCAM / la_urgentmedia 目录只读遍历。",
+      "fields": [],
+      "methods": [
+        {
+          "name": "scan",
+          "signature": "public static List<DvrArchiveFile> scan(DvrArchiveQuery query)",
+          "description": "",
+          "anchor": "api-DvrArchiveScanner-method-scan-1"
+        },
+        {
+          "name": "scanDirectory",
+          "signature": "public static List<DvrArchiveFile> scanDirectory(File root, DvrArchiveKind kind, DvrArchiveQuery query)",
+          "description": "",
+          "anchor": "api-DvrArchiveScanner-method-scanDirectory-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrListener",
+      "full_name": "DvrListener",
+      "kind": "interface",
+      "nested": false,
+      "anchor": "api-DvrListener",
+      "description": "行车记录仪 CAP 回调；default 空实现。",
+      "fields": [],
+      "methods": [
+        {
+          "name": "onAlbumUsbStateChange",
+          "signature": "default void onAlbumUsbStateChange(int state, CapResponse response)",
+          "description": "",
+          "anchor": "api-DvrListener-method-onAlbumUsbStateChange-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrResponse",
+      "full_name": "DvrResponse",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-DvrResponse",
+      "description": "解析 CAP data 字段。",
+      "fields": [],
+      "methods": [
+        {
+          "name": "usbStateData",
+          "signature": "public static Integer usbStateData(CapResponse response)",
+          "description": "",
+          "anchor": "api-DvrResponse-method-usbStateData-1"
+        }
+      ]
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrRoutes",
+      "full_name": "DvrRoutes",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-DvrRoutes",
+      "description": "CAP 路由常量。",
+      "fields": [
+        {
+          "name": "MODULE_MAIN",
+          "declaration": "public static final String MODULE_MAIN",
+          "value": "\"/dvr/main\"",
+          "description": "",
+          "anchor": "api-DvrRoutes-field-MODULE-MAIN",
+          "values": []
+        }
+      ],
+      "methods": []
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrSignals",
+      "full_name": "DvrSignals",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-DvrSignals",
+      "description": "订阅信号名常量。",
+      "fields": [
+        {
+          "name": "USB_STATE_ALBUM",
+          "declaration": "public static final String USB_STATE_ALBUM",
+          "value": "\"onUSBStateChange\"",
+          "description": "",
+          "anchor": "api-DvrSignals-field-USB-STATE-ALBUM",
+          "values": []
+        }
+      ],
+      "methods": []
+    },
+    {
+      "package": "com.jidu.carsdk.dvr",
+      "name": "DvrStorage",
+      "full_name": "DvrStorage",
+      "kind": "class",
+      "nested": false,
+      "anchor": "api-DvrStorage",
+      "description": "ROBOCAM / UFS 路径常量。",
+      "fields": [
+        {
+          "name": "USB_MOUNT",
+          "declaration": "public static final String USB_MOUNT",
+          "value": "\"/mnt/media_rw/ROBOCAM\"",
+          "description": "",
+          "anchor": "api-DvrStorage-field-USB-MOUNT",
+          "values": []
+        }
+      ],
+      "methods": [
+        {
+          "name": "usbLoopDirs",
+          "signature": "public static String[] usbLoopDirs()",
+          "description": "",
+          "anchor": "api-DvrStorage-method-usbLoopDirs-1"
         }
       ]
     },

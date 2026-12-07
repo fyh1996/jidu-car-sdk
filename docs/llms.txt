@@ -5,8 +5,8 @@
 > 本文档（llms.txt，Pages 根）：https://fyh1996.github.io/jidu-car-sdk/llms.txt
 > 结构化 API（JSON）：https://fyh1996.github.io/jidu-car-sdk/site/api-index.json
 > 源码仓库：https://github.com/fyh1996/jidu-car-sdk
-> Gradle 依赖：com.github.fyh1996:jidu-car-sdk:2.0.0（JitPack）
-> 版本：2.0.0（main），更新于 2026-12-05。
+> Gradle 依赖：com.github.fyh1996:jidu-car-sdk:2.1.0（JitPack）
+> 版本：2.1.0（main），更新于 2026-12-07。
 
 ## 阅读顺序
 
@@ -15,6 +15,7 @@
 - 快速上手（首次车况与导航）：https://fyh1996.github.io/jidu-car-sdk/site/index.html#quickstart
 - 车况与控车：https://fyh1996.github.io/jidu-car-sdk/site/index.html#cap
 - 获取摄像头拍照：https://fyh1996.github.io/jidu-car-sdk/site/index.html#cap-camera-photo
+- 行车记录仪状态与存档：https://fyh1996.github.io/jidu-car-sdk/site/index.html#cap-dvr
 - 地图导航：https://fyh1996.github.io/jidu-car-sdk/site/index.html#map
 - Binder 事务号：https://fyh1996.github.io/jidu-car-sdk/site/index.html#binder
 - 完整 API 参考：https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-reference
@@ -43,11 +44,12 @@
 
 ## 机器可读 API 清单
 
-- https://fyh1996.github.io/jidu-car-sdk/site/api-index.json：全部 176 个类/嵌套类、1024 个公开字段、697 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
+- https://fyh1996.github.io/jidu-car-sdk/site/api-index.json：全部 186 个类/嵌套类、1030 个公开字段、715 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
 
 ## 协议原文（Markdown，仓库内）
 
 - CAP / 车况控车：https://github.com/fyh1996/jidu-car-sdk/blob/main/docs/protocol/车况与控车接入.md
+- 行车记录仪：https://github.com/fyh1996/jidu-car-sdk/blob/main/docs/protocol/行车记录仪接入.md
 - 地图导航：https://github.com/fyh1996/jidu-car-sdk/blob/main/docs/protocol/地图导航接入.md
 
 ## 类索引
@@ -66,6 +68,8 @@
 - `CameraPicture` — 字段 5 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CameraPicture
 - `CameraPhoto` — 字段 10 / 方法 9 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CameraPhoto
 - `CameraPhoto.Lens` — 字段 12 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CameraPhoto-Lens
+- `DvrAccess` — 字段 0 / 方法 8+ — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-DvrAccess
+- `DvrArchiveFile` / `DvrArchiveScanner` / `DvrArchiveQuery` / `DvrListener` / `DvrRoutes` / `DvrSignals` / `DvrStorage` / `DvrResponse` — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-DvrAccess
 - `CapSignalListener` — 字段 0 / 方法 1 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-CapSignalListener
 - `SignalNames` — 字段 67 / 方法 0 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-SignalNames
 - `SignalValues` — 字段 0 / 方法 0 — https://fyh1996.github.io/jidu-car-sdk/site/index.html#api-SignalValues

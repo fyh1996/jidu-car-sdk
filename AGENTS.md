@@ -12,8 +12,9 @@
 ## 必读约定（摘要）
 
 - 运行在**极越车机**上，通过 Binder 访问 `com.jidu.capservice` 与 `com.jidu.map`，不是 HTTP API。
-- 依赖安装：`implementation 'com.github.fyh1996:jidu-car-sdk:2.0.0'`（见文档 `#install`）。
+- 依赖安装：`implementation 'com.github.fyh1996:jidu-car-sdk:2.1.0'`（见文档 `#install`）。
 - `CapResponse` 成功：`ErrCode == "0"`；地图 String 空串表示无数据，勿当 JSON 解析。
+- 行车记录仪：`CapSession.dvr()` → `com.jidu.carsdk.dvr`（CAP + `ROBOCAM` 存档扫描），协议见 `docs/protocol/行车记录仪接入.md`。
 - 同步查询阻塞，勿在主线程调用；回调在主线程。
 - 控车写操作会改变实车状态，自动化测试前需人工确认环境。
 

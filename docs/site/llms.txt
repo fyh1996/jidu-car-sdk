@@ -4,7 +4,7 @@
 > 仓库：https://github.com/fyh1996/jidu-car-sdk
 > Pages 根索引（推荐抓取）：https://fyh1996.github.io/jidu-car-sdk/llms.txt
 > 在线 HTML（本目录相对路径 index.html）
-> 版本：2.0.0（main），更新于 2026-12-05。
+> 版本：2.1.0（main），更新于 2026-12-07。
 
 ## 阅读顺序
 
@@ -13,6 +13,7 @@
 - 快速上手（首次车况与导航）：index.html#quickstart
 - 车况与控车：index.html#cap
 - 获取摄像头拍照：index.html#cap-camera-photo
+- 行车记录仪状态与存档：index.html#cap-dvr
 - 地图导航：index.html#map
 - Binder 事务号：index.html#binder
 - 完整 API 参考：index.html#api-reference
@@ -41,7 +42,7 @@
 
 ## 机器可读 API 清单
 
-- api-index.json：全部 176 个类/嵌套类、1024 个公开字段、697 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
+- api-index.json：全部 186 个类/嵌套类、1030 个公开字段、715 个公开方法（含回调接口的 default 与抽象方法）的签名、说明与锚点。
 
 ## 类索引
 

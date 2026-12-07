@@ -626,7 +626,7 @@
     <a href="#faq">常见问题</a>
   </nav>
   <div class="nav-spacer"></div>
-  <span class="version-pill">2.0.0</span>
+  <span class="version-pill">2.1.0</span>
   <div class="search-wrap" id="searchWrap">
     <div class="search-box">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -820,7 +820,7 @@
           </tbody>
         </table>
       </div>
-      <p>公开 API 共 176 个类型，字段与方法清单见<a href="#api-reference">API 参考</a>或<a href="api-index.json">api-index.json</a>。</p>
+      <p>公开 API 共 186 个类型，字段与方法清单见<a href="#api-reference">API 参考</a>或<a href="api-index.json">api-index.json</a>。</p>
 
       <h3 id="runtime">运行环境</h3>
       <div class="custom-block warning">
@@ -872,7 +872,7 @@
 
       <h4 id="overview-ai-how-agent">给 AI / Agent 使用（推荐顺序）</h4>
       <ol class="steps">
-        <li><strong>入口索引：</strong>先抓取 <a href="llms.txt">llms.txt</a>（仓库同步副本亦在 <a href="https://fyh1996.github.io/jidu-car-sdk/llms.txt" target="_blank" rel="noopener">Pages 根路径</a>），获取阅读顺序、关键约定与 176 个类的链接列表。</li>
+        <li><strong>入口索引：</strong>先抓取 <a href="llms.txt">llms.txt</a>（仓库同步副本亦在 <a href="https://fyh1996.github.io/jidu-car-sdk/llms.txt" target="_blank" rel="noopener">Pages 根路径</a>），获取阅读顺序、关键约定与 186 个类的链接列表。</li>
         <li><strong>查符号：</strong>用 <a href="api-index.json">api-index.json</a> 按类名 / 方法名定位，再打开 JSON 中的 <code>anchor</code> 或文档 URL 对应段落（如 <code>index.html#api-VehicleControl</code>）。</li>
         <li><strong>守约束：</strong>生成或审查代码前阅读 <a href="#ai-glossary">术语表</a> 与 <a href="#ai-conventions">调用约定</a>（阻塞查询、主线程回调、<code>CapResponse</code> / 地图空串等）。</li>
         <li><strong>写操作：</strong>涉及 <code>VehicleControl</code> 时同时参考 <a href="#cap-control">控车 API</a> 红色提示与 <a href="#disclaimer">免责声明</a>；勿在提示词中省略安全门禁。</li>
@@ -892,7 +892,7 @@
         </div>
         <div>
           <dt>对应版本</dt>
-          <dd>库版本 <code>2.0.0</code>（<code>main</code>），文档更新于 <time datetime="2026-12-05">2026-12-05</time></dd>
+          <dd>库版本 <code>2.1.0</code>（<code>main</code>），文档更新于 <time datetime="2026-12-07">2026-12-07</time></dd>
         </div>
         <div>
           <dt>源码根目录</dt>
@@ -1002,10 +1002,10 @@
       <div class="code-block">
         <div class="code-head"><span class="lang">Gradle</span><span class="code-name">app/build.gradle</span><button class="copy-btn" type="button">复制</button></div>
         <pre><code>dependencies {
-    implementation 'com.github.fyh1996:jidu-car-sdk:2.0.0'
+    implementation 'com.github.fyh1996:jidu-car-sdk:2.1.0'
 }</code></pre>
       </div>
-      <p>将 <code>2.0.0</code> 换成 <a href="https://github.com/fyh1996/jidu-car-sdk/releases">Release</a> 或 Git tag 上的版本号。同步 Gradle 后，IDE 应能解析 <code>com.jidu.carsdk</code> 包下的类。</p>
+      <p>将 <code>2.1.0</code> 换成 <a href="https://github.com/fyh1996/jidu-car-sdk/releases">Release</a> 或 Git tag 上的版本号。同步 Gradle 后，IDE 应能解析 <code>com.jidu.carsdk</code> 包下的类。</p>
 
       <h3 id="integrate-alternatives">其他接入方式</h3>
       <div class="table-wrap">
@@ -1015,7 +1015,7 @@
             <tr>
               <td>Release AAR</td>
               <td>内网、离线</td>
-              <td>从 <a href="https://github.com/fyh1996/jidu-car-sdk/releases/tag/2.0.0">Release 附件</a> 下载 <code>sdk-release.aar</code>，放入 <code>app/libs/</code>，<code>implementation files('libs/sdk-release.aar')</code></td>
+              <td>从 <a href="https://github.com/fyh1996/jidu-car-sdk/releases/tag/2.1.0">Release 附件</a> 下载 <code>sdk-release.aar</code>，放入 <code>app/libs/</code>，<code>implementation files('libs/sdk-release.aar')</code></td>
             </tr>
             <tr>
               <td>源码子模块</td>
@@ -1173,6 +1173,7 @@ map.bind();
             <tr><td>VehicleStatus</td><td>语义化读接口</td><td>通过 <code>session.status()</code> 获取</td></tr>
             <tr><td>VehicleControl</td><td>控车写接口</td><td>通过 <code>session.control()</code> 获取</td></tr>
             <tr><td>CameraPhoto</td><td>获取摄像头拍照</td><td>通过 <code>session.cameraPhoto()</code> 获取。按镜头编号要一张 JPEG</td></tr>
+            <tr><td>DvrAccess</td><td>行车记录仪</td><td>通过 <code>session.dvr()</code> 获取。CAP 状态 + U 盘录像路径列举</td></tr>
             <tr><td>CapResponse</td><td>返回结果封装</td><td><code>success()</code>、<code>usable()</code>、<code>first()</code></td></tr>
             <tr><td>CapSignalListener</td><td>信号变化回调</td><td><code>onSignal(signal, value, response)</code>，主线程</td></tr>
             <tr><td>JiduCallException</td><td>RemoteException 包装</td><td>运行时异常，携带路由名</td></tr>
@@ -1324,6 +1325,35 @@ map.bind();
         CameraPicture picture = session.cameraPhoto()
                 .capture(CameraPhoto.Lens.WIDE_ANGLE);
         Log.d("CarSDK", picture.reportedType + " " + picture.jpeg.length + " bytes");
+    }
+});</code></pre>
+      </div>
+
+      <h3 id="cap-dvr">行车记录仪状态与存档</h3>
+      <p><code>DvrAccess</code>（<code>session.dvr()</code>）与 <code>CameraPhoto</code> 分开：经 CAP 读 DVR 配置、U 盘与服务状态，订阅车设/相册信号，并在磁盘上只读列举已落盘的循环/事故录像（<code>.mp4</code> / <code>.ts</code>）。协议详见仓库 <code>docs/protocol/行车记录仪接入.md</code>。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>路由概要</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>fullConfig()</code></td><td>camera / dvr / getFullConfig</td><td>语音同款全量配置</td></tr>
+            <tr><td><code>usbDeviceStateViaDvr()</code></td><td>camera / dvr / getUSBDeviceState</td><td>解析 <code>DvrResponse.usbStateData</code></td></tr>
+            <tr><td><code>usbDeviceStateViaProxy()</code></td><td>camera / proxy / execute + /dvr/main</td><td>车设同款</td></tr>
+            <tr><td><code>listArchive(query)</code></td><td>本地扫描 <code>/mnt/media_rw/ROBOCAM/...</code></td><td>默认最多 500 条，按修改时间倒序</td></tr>
+            <tr><td><code>addListener(...)</code></td><td>订阅 onDVREnableStateChange 等</td><td>首个监听器时向车机订阅</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span class="lang">Java</span><span class="code-name">列举事故录像</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code>io.execute(new Runnable() {
+    @Override
+    public void run() {
+        List&lt;DvrArchiveFile&gt; files = session.dvr().listArchive(
+                DvrArchiveQuery.builder()
+                        .kinds(DvrArchiveKind.ACCIDENT)
+                        .includeUfsEmergency(false)
+                        .build());
+        Log.d("CarSDK", "accident clips: " + files.size());
     }
 });</code></pre>
       </div>
@@ -1731,6 +1761,10 @@ public void onMapMatchInfoUpdated(String json) {
           <p><code>CapConnection</code>、<code>CapSession</code>、<code>CapClient</code>、<code>CapResponse</code>、<code>CapAsyncBinder</code>、<code>CapSignalListener</code>、<code>VehicleStatus</code>、<code>VehicleControl</code>、<code>CameraPhoto</code>、<code>CameraPicture</code>、<code>SignalNames</code>、<code>SignalValues</code>。</p>
         </div>
         <div class="card">
+          <h4>com.jidu.carsdk.dvr</h4>
+          <p><code>DvrAccess</code>、<code>DvrArchiveScanner</code>、<code>DvrArchiveFile</code>、<code>DvrArchiveQuery</code>、<code>DvrListener</code>、<code>DvrResponse</code>、<code>DvrRoutes</code>、<code>DvrSignals</code>、<code>DvrStorage</code>。</p>
+        </div>
+        <div class="card">
           <h4>map · 客户端</h4>
           <p><code>MapConnection</code>、<code>MapSession</code>、<code>MapClient</code>、<code>MapJson</code>、<code>ExportBody</code>、<code>VoiceConnection</code>、<code>VoiceSession</code>、<code>VoiceClient</code>、<code>MapApiConnection</code>、<code>MapApiSession</code>、<code>MapApiClient</code> 及七个模块客户端。</p>
         </div>
@@ -1974,6 +2008,7 @@ public void onMapMatchInfoUpdated(String json) {
             <tr id="api-CapSession-method-status-1"><td><a href="#api-CapSession-method-status-1"><code>public VehicleStatus status()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-control-1"><td><a href="#api-CapSession-method-control-1"><code>public VehicleControl control()</code></a></td><td><span class="api-muted">源码未附注释，按签名调用</span></td></tr>
             <tr id="api-CapSession-method-cameraPhoto-1"><td><a href="#api-CapSession-method-cameraPhoto-1"><code>public CameraPhoto cameraPhoto()</code></a></td><td>获取指定摄像头的一张照片。</td></tr>
+            <tr id="api-CapSession-method-dvr-1"><td><a href="#api-CapSession-method-dvr-1"><code>public DvrAccess dvr()</code></a></td><td>行车记录仪状态与存档列举；同一会话内单例。</td></tr>
           </tbody></table></div></details>
         <div class="custom-block danger">
           <div class="block-title"><code>control()</code> · 行车安全</div>
@@ -2046,6 +2081,21 @@ public void onMapMatchInfoUpdated(String json) {
         <details class="api-group" open><summary>方法 <span class="api-count">1</span></summary>
           <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
             <tr id="api-CameraPhoto-Lens-method-fromCode-1"><td><a href="#api-CameraPhoto-Lens-method-fromCode-1"><code>public static Lens fromCode(String code)</code></a></td><td>未知编号返回 null。</td></tr>
+          </tbody></table></div></details>
+      </article>
+      <article class="api-class" id="api-DvrAccess" data-api-class="DvrAccess">
+        <h4><code>DvrAccess</code> <span class="api-kind">class</span></h4>
+        <p class="api-desc">行车记录仪 CAP 状态与 ROBOCAM 存档列举；经 <code>CapSession.dvr()</code> 获取。用法见 <a href="#cap-dvr">行车记录仪状态与存档</a>。</p>
+        <details class="api-group" open><summary>方法 <span class="api-count">8+</span></summary>
+          <div class="table-wrap"><table><thead><tr><th>方法签名</th><th>说明</th></tr></thead><tbody>
+            <tr id="api-DvrAccess-method-from-1"><td><a href="#api-DvrAccess-method-from-1"><code>public static DvrAccess from(CapSession session)</code></a></td><td>同 <code>session.dvr()</code></td></tr>
+            <tr id="api-DvrAccess-method-fullConfig-1"><td><a href="#api-DvrAccess-method-fullConfig-1"><code>public CapResponse fullConfig()</code></a></td><td>camera / dvr / getFullConfig</td></tr>
+            <tr id="api-DvrAccess-method-usbDeviceStateViaDvr-1"><td><a href="#api-DvrAccess-method-usbDeviceStateViaDvr-1"><code>public CapResponse usbDeviceStateViaDvr()</code></a></td><td>U 盘状态（语音路由）</td></tr>
+            <tr id="api-DvrAccess-method-usbDeviceStateViaProxy-1"><td><a href="#api-DvrAccess-method-usbDeviceStateViaProxy-1"><code>public CapResponse usbDeviceStateViaProxy()</code></a></td><td>U 盘状态（proxy /dvr/main）</td></tr>
+            <tr id="api-DvrAccess-method-listArchive-1"><td><a href="#api-DvrAccess-method-listArchive-1"><code>public List&lt;DvrArchiveFile&gt; listArchive(DvrArchiveQuery query)</code></a></td><td>只读扫描录像路径</td></tr>
+            <tr id="api-DvrAccess-method-addListener-1"><td><a href="#api-DvrAccess-method-addListener-1"><code>public void addListener(DvrListener listener)</code></a></td><td>登记 DVR 信号监听</td></tr>
+            <tr id="api-DvrAccess-method-removeListener-1"><td><a href="#api-DvrAccess-method-removeListener-1"><code>public void removeListener(DvrListener listener)</code></a></td><td>移除监听</td></tr>
+            <tr id="api-DvrAccess-method-close-1"><td><a href="#api-DvrAccess-method-close-1"><code>public void close()</code></a></td><td>会话关闭时反注册</td></tr>
           </tbody></table></div></details>
       </article>
       <article class="api-class" id="api-CapSignalListener" data-api-class="CapSignalListener">
